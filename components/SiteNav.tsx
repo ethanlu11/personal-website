@@ -36,12 +36,12 @@ export default function SiteNav({
     return () => io.disconnect();
   }, [sections]);
 
-  // Over the hero until its bottom edge passes under the 64px bar.
+  // Over the hero until its bottom edge passes under the bar (20px down, 56px tall).
   useEffect(() => {
     const hero = document.getElementById("hero");
     if (!hero) return;
     const io = new IntersectionObserver(([e]) => setOverHero(e.isIntersecting), {
-      rootMargin: "-64px 0px 0px 0px",
+      rootMargin: "-76px 0px 0px 0px",
     });
     io.observe(hero);
     return () => io.disconnect();
@@ -52,9 +52,7 @@ export default function SiteNav({
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-6 px-[4%] transition-colors ${
-        overHero ? "border-b border-transparent text-white" : "border-b border-line bg-bg text-fg"
-      }`}
+      className={`nav ${overHero ? "" : "is-solid"}`}
     >
       <a href="#top" className="-m-1 shrink-0 rounded-md p-1">
         <Mark size={36} mono={overHero} />

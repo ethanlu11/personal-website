@@ -6,7 +6,7 @@ export default function OrgLogo({ logo, size = 48 }: { logo: Logo; size?: number
   return (
     <div
       aria-hidden="true"
-      className="flex shrink-0 items-center justify-center overflow-hidden rounded-[6px] bg-black"
+      className="flex shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-black"
       style={{ width: size, height: size }}
     >
       {logo.src ? (

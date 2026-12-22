@@ -52,9 +52,8 @@ export const about = [
   "I like figuring out the problems people actually have and turning them into products that are worth using. I'm especially interested in talking to users, digging into the why behind a problem, and working from there to figure out what to build. If you have a problem you've been thinking about or an idea you want to explore, feel free to reach out. I'd love to figure it out and build something together!",
 ];
 
-// Big cover panel above each Currently card: an image filling the panel,
-// optionally with a logo centered on top.
-export type Cover = { src: string; bg: string; logo?: string };
+// Big cover panel above each Currently card: an image filling the panel.
+export type Cover = { src: string; bg: string };
 
 export const currently: {
   role: string;
@@ -76,7 +75,7 @@ export const currently: {
   {
     role: "Launching",
     org: "NY Startup Week",
-    cover: { src: "/covers/nysw-map.jpg", bg: "#1c1c1c", logo: "/logos/nysw.png" },
+    cover: { src: "/covers/nysw-hero.jpg", bg: "#000000" },
     description:
       "A decentralized, citywide event series connecting NYC startups, VCs, founders, and universities. Launching in the spring of 2027.",
     links: [
@@ -200,6 +199,44 @@ export const projects: Project[] = [
     ],
     href: "https://ledgerline-spend.vercel.app/",
     kind: "Web app",
+  },
+];
+
+// Cards on the turning ring in Projects, in order. Add an entry to add a card.
+export type RingItem = {
+  title: string;
+  image: string; // about 16:10
+  href: string;
+  description: string[];
+  meta?: string; // role and year
+  cta?: string; // link text, "Visit site" by default
+};
+
+const fromProject = (p: Project): RingItem => ({
+  title: p.title,
+  image: p.shot,
+  href: p.href,
+  description: p.description,
+  meta: [p.role, p.year].filter(Boolean).join(", ") || undefined,
+});
+
+export const ringItems: RingItem[] = [
+  fromProject(projects[0]),
+  {
+    title: "NY Startup Week",
+    image: "/covers/nysw-og.jpg",
+    href: "https://nysw.org",
+    meta: "Co-Founder",
+    description: ["Founder, investor and builder events across New York City."],
+  },
+  fromProject(projects[1]),
+  {
+    title: "Grab a Slice",
+    image: "/covers/grab-a-slice.png",
+    href: "https://www.instagram.com/grabaslice_nyc/",
+    meta: "Director & Host",
+    description: ["Street-style content about the people shaping the IRL economy."],
+    cta: "Instagram",
   },
 ];
 

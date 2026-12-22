@@ -6,7 +6,7 @@ import {
   experience,
   mountain,
   portraits,
-  projects,
+  ringItems,
   site,
   type Role,
 } from "@/content";
@@ -15,6 +15,7 @@ import ExternalLink, { Arrow } from "@/components/ExternalLink";
 import OrgLogo from "@/components/OrgLogo";
 import SocialIcon from "@/components/SocialIcon";
 import SiteNav from "@/components/SiteNav";
+import ProjectRing from "@/components/ProjectRing";
 import ShowMore from "@/components/ShowMore";
 import Tabs from "@/components/Tabs";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -39,18 +40,14 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-label`}
-      className="grid scroll-mt-16 gap-x-10 gap-y-8 border-t border-line px-[4%] py-[84px] min-[801px]:grid-cols-[270px_minmax(0,1fr)]"
-    >
-      <div>
+    <section id={id} aria-labelledby={`${id}-label`} className="sec shell">
+      <div className="sec-head">
         <h2 id={`${id}-label`} className="t-section">
           {label}
         </h2>
-        <p className="mt-1 text-base font-semibold text-accent">{altitude[id]}</p>
+        <p className="text-base font-semibold text-accent">{altitude[id]}</p>
       </div>
-      <div className="min-w-0">{children}</div>
+      {children}
     </section>
   );
 }
@@ -178,7 +175,7 @@ export default function Home() {
         </div>
 
         <Section id="about" label="About">
-          <div className="grid gap-14 min-[1001px]:grid-cols-[minmax(0,1fr)_440px]">
+          <div className="grid gap-14 min-[1001px]:grid-cols-[minmax(0,1fr)_400px]">
             <div className="space-y-6">
               {about.map((p, i) => (
                 <p key={p.slice(0, 24)} className={i === 0 ? "text-[23px] leading-[1.45]" : "text-muted"}>
@@ -212,7 +209,7 @@ export default function Home() {
             </div>
             <div className="grid max-w-[440px] grid-cols-2 gap-3 self-start">
               {portraits.map((photo) => (
-                <div key={photo.src} className="relative aspect-[4/5] overflow-hidden rounded">
+                <div key={photo.src} className="relative aspect-[4/5] overflow-hidden rounded-[20px]">
                   <Image
                     src={photo.src}
                     alt={photo.alt}
@@ -232,42 +229,7 @@ export default function Home() {
         </Section>
 
         <Section id="projects" label="Projects">
-          <ul className="grid gap-12 min-[801px]:grid-cols-2">
-            {projects.map((p) => (
-              <li key={p.href}>
-                <ExternalLink
-                  href={p.href}
-                  aria-label={`${p.title} site`}
-                  className="relative block aspect-[16/10] overflow-hidden rounded border border-line"
-                >
-                  <Image
-                    src={p.shot}
-                    alt={`Screenshot of ${p.title}`}
-                    fill
-                    sizes="(min-width: 801px) 44vw, 92vw"
-                    className="object-cover object-top"
-                  />
-                </ExternalLink>
-                <h3 className="t-project mt-6">{p.title}</h3>
-                {(p.role || p.year) && (
-                  <p className="mt-3 text-base font-medium">{[p.role, p.year].filter(Boolean).join(", ")}</p>
-                )}
-                <div className="mt-3 space-y-3 text-muted">
-                  {p.description.map((d) => (
-                    <p key={d.slice(0, 24)}>{d}</p>
-                  ))}
-                </div>
-                <ExternalLink
-                  href={p.href}
-                  aria-label={`Visit the ${p.title} site`}
-                  className="mt-4 inline-flex items-center gap-1 text-base font-medium text-accent hover:underline hover:underline-offset-4"
-                >
-                  Visit site
-                  <Arrow />
-                </ExternalLink>
-              </li>
-            ))}
-          </ul>
+          <ProjectRing items={ringItems} />
         </Section>
 
         <Section id="experience" label="Experience">
@@ -280,31 +242,22 @@ export default function Home() {
         </Section>
 
         <Section id="currently" label="Currently">
-          <ul className="grid gap-12 min-[801px]:grid-cols-2">
+          <ul className="grid gap-8 min-[801px]:grid-cols-2">
             {currently.map((item) => (
               <li key={item.org}>
                 <ExternalLink
                   href={item.links[0].href}
                   aria-label={`${item.org} on ${item.links[0].label}`}
-                  className="relative flex h-[270px] items-center justify-center overflow-hidden rounded"
+                  className="cover-pop aspect-video"
                   style={{ background: item.cover.bg }}
                 >
                   <Image
                     src={item.cover.src}
-                    alt={item.cover.logo ? "" : `${item.org} logo`}
+                    alt={item.org === "NY Startup Week" ? "New York Startup Week website" : `${item.org} logo`}
                     fill
-                    sizes="(min-width: 801px) 44vw, 92vw"
-                    className="object-cover"
+                    sizes="(min-width: 801px) 520px, 92vw"
+                    className="cover-pop-art object-cover"
                   />
-                  {item.cover.logo && (
-                    <Image
-                      src={item.cover.logo}
-                      alt={`${item.org} logo`}
-                      width={480}
-                      height={84}
-                      className="relative w-1/2 object-contain"
-                    />
-                  )}
                 </ExternalLink>
                 <h3 className="t-company mt-5">{item.org}</h3>
                 <p className="mt-1 text-base font-medium">{item.role}</p>
@@ -329,7 +282,7 @@ export default function Home() {
         </Section>
 
         {/* The same photo as the hero, cropped closer on the lit summit. */}
-        <section id="contact" aria-labelledby="contact-label" className="connect scroll-mt-16">
+        <section id="contact" aria-labelledby="contact-label" className="connect">
           <Image src={mountain.src} alt="" fill quality={90} sizes="155vw" className="connect-photo" />
           <div className="connect-overlay" aria-hidden="true" />
           <div className="connect-body">
@@ -351,7 +304,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-line px-[4%] py-6 text-base text-muted">
+      <footer className="shell flex flex-wrap items-center justify-between gap-x-8 gap-y-2 pt-5 pb-7 text-base text-muted">
         <p>
           © {new Date().getFullYear()} {site.name}
         </p>
