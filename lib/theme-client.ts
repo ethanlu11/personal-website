@@ -3,7 +3,7 @@ import { THEMES, type ThemePref } from "@/lib/theme";
 // Shared by the footer switch and the "D" shortcut so they stay in sync.
 export const THEME_CHANGE_EVENT = "theme-change";
 
-// The current theme, read from <html data-theme-pref> (dark unless light was saved).
+// The current theme, read from <html data-theme-pref> (dark until switched).
 export function readPref(): ThemePref {
   return document.documentElement.dataset.themePref === "light" ? "light" : "gray";
 }
@@ -12,9 +12,6 @@ export function setPref(pref: ThemePref) {
   const root = document.documentElement;
   root.classList.toggle("dark", pref === "gray");
   root.dataset.themePref = pref;
-  try {
-    localStorage.setItem("theme", pref);
-  } catch {}
   window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
 }
 

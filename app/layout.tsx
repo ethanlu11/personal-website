@@ -34,16 +34,10 @@ export const viewport: Viewport = {
   themeColor: "#0b1428",
 };
 
-// Dark is the default. A saved choice (lib/theme-client.ts) is applied before
-// first paint so the page never flashes the wrong theme.
-const themeScript = `try{if(localStorage.getItem("theme")==="light"){var r=document.documentElement;r.classList.remove("dark");r.dataset.themePref="light"}}catch(e){}`;
-
+// Every visit opens in dark; the light switch only changes the current visit.
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-theme-pref="gray" className={`dark ${archivo.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
+    <html lang="en" data-theme-pref="gray" className={`dark ${archivo.variable}`}>
       <body>{children}</body>
     </html>
   );

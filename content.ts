@@ -37,7 +37,6 @@ export const site = {
 export const mountain = {
   src: "/photos/matterhorn.jpg",
   alt: "The Matterhorn at sunrise with its summit lit orange",
-  line: "I grew up in Cebu, Philippines, and now I'm building products in New York City.",
 };
 
 // The Matterhorn at night under the stars, behind Connect at the end of the page.
@@ -168,7 +167,7 @@ export const campusInvolvement: Role[] = [
     role: "Vice President, prev. Director of Outreach & Director of Mentorship",
     dates: "Dec 2025 – Present",
     description:
-      "Secured 35+ speakers for weekly panels, growing attendance 103% across 14 events and club membership 32%. Before that, built the mentorship program from scratch, pairing 18 PM mentors with mentees.",
+      "Secured 35+ speakers for weekly panels, growing attendance 103% across 14 events and club membership by 32%. Before that, built the mentorship program from scratch, pairing 18 PM mentors with mentees.",
   },
 ];
 

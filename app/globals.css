@@ -46,6 +46,9 @@
 
 html {
   background: var(--bg);
+  /* No elastic bounce past the top or bottom of the page: on a Mac it dragged
+     the page away from the fixed photo and showed a band of plain page color. */
+  overscroll-behavior: none;
 }
 
 /* clip stops full-bleed photos from adding a sideways scroll without breaking
@@ -303,24 +306,8 @@ html[data-theme-pref="gray"] [data-theme-option="gray"] {
 .hero-name {
   position: absolute;
   right: 4%;
-  top: 14%;
+  top: 22%;
   text-align: right;
-}
-.hero-bottom {
-  position: absolute;
-  left: 4%;
-  right: 4%;
-  bottom: 5%;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 24px;
-}
-.hero-line {
-  font-weight: 500;
-  font-size: clamp(1.19rem, 1.75vw, 1.6rem);
-  line-height: 1.3;
-  max-width: 30ch;
 }
 .photo-btns {
   display: flex;
@@ -330,11 +317,7 @@ html[data-theme-pref="gray"] [data-theme-option="gray"] {
 @media (max-width: 700px) {
   .hero-name {
     right: 5%;
-    top: 15%;
-  }
-  .hero-bottom {
-    flex-direction: column;
-    align-items: flex-start;
+    top: 22%;
   }
 }
 
@@ -342,6 +325,10 @@ html[data-theme-pref="gray"] [data-theme-option="gray"] {
 .shell {
   width: min(1040px, 100% - 48px);
   margin-inline: auto;
+}
+/* A slimmer column, centered the same way (Experience). */
+.shell.shell-narrow {
+  width: min(820px, 100% - 48px);
 }
 .sec {
   padding-top: clamp(72px, 9vw, 112px);
@@ -362,15 +349,19 @@ html[data-theme-pref="gray"] [data-theme-option="gray"] {
   isolation: isolate;
   overflow: hidden;
   margin-top: clamp(72px, 9vw, 112px);
-  min-height: max(600px, 100svh);
+  /* The photo's top edge fades in over --night-fade. The section is that much
+     taller than the screen, so at the bottom of the page the fade has scrolled
+     out of view and the whole screen is the photo. */
+  --night-fade: 160px;
+  min-height: calc(max(600px, 100svh) + var(--night-fade));
   /* The bottom leaves room for the footer, which sits over the photo. */
-  padding: clamp(132px, 13vw, 172px) 0 calc(clamp(40px, 5vw, 64px) + var(--foot-h));
+  padding: calc(clamp(132px, 13vw, 172px) + var(--night-fade)) 0 calc(clamp(40px, 5vw, 64px) + var(--foot-h));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 48px;
   color: #fff;
-  scroll-margin-top: -40px;
+  scroll-margin-top: calc(var(--night-fade) * -1);
 }
 /* The footer sits on the bottom of the night photo, so the photo runs to the
    very end of the page. White text, as on the rest of the photo. */
@@ -393,13 +384,20 @@ html[data-theme-pref="light"] .foot [data-theme-option="light"],
 html[data-theme-pref="gray"] .foot [data-theme-option="gray"] {
   color: #fff;
 }
+.night-start {
+  position: absolute;
+  top: var(--night-fade);
+  bottom: 0;
+  width: 1px;
+  pointer-events: none;
+}
 .night-photo {
   z-index: -2;
   /* The photo's top edge fades into the page above. The mask is on the photo
      only, not the whole section, so the text and buttons on it aren't masked
      and the photo rasterizes once. */
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%);
-  mask-image: linear-gradient(to bottom, transparent, #000 14%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--night-fade));
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--night-fade));
   object-fit: cover;
   object-position: 50% 75%;
 }
@@ -409,7 +407,12 @@ html[data-theme-pref="gray"] .foot [data-theme-option="gray"] {
   inset: 0;
   z-index: -1;
   /* A light shade behind the heading, starting below the photo's faded top. */
-  background: linear-gradient(to bottom, transparent, rgb(11 20 40 / 0.35) 14%, transparent 45%);
+  background: linear-gradient(
+    to bottom,
+    transparent var(--night-fade),
+    rgb(11 20 40 / 0.35) calc(var(--night-fade) + 40px),
+    transparent 50%
+  );
 }
 
 /* Covers pop toward you on hover: the panel lifts, its shadow deepens, and the
@@ -591,9 +594,7 @@ html[data-theme-pref="gray"] .foot [data-theme-option="gray"] {
 }
 
 /* Nav: plain text all the way down, in the same place as over the hero; no bar.
-   Over the hero it's white. Past it, it takes the page's text colors, and a
-   soft shade fades in behind it (opacity only, so it costs nothing to scroll)
-   so it stays readable over the content passing beneath. */
+   Over the photos it's white; elsewhere it takes the page's text colors. */
 .nav {
   --mark-bar: #4cb782; /* the logo's green bars, bright enough for the photo */
   position: fixed;
@@ -610,26 +611,9 @@ html[data-theme-pref="gray"] .foot [data-theme-option="gray"] {
   color: #fff;
   transition: color 0.25s ease;
 }
-.nav::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 50%;
-  top: -20px;
-  width: 100vw;
-  height: 132px;
-  translate: -50% 0;
-  background: linear-gradient(to bottom, rgb(var(--scene-tint) / 0.95) 60%, rgb(var(--scene-tint) / 0));
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s ease;
-}
 .nav.is-solid {
   --mark-bar: var(--accent);
   color: var(--fg);
-}
-.nav.is-solid::before {
-  opacity: 1;
 }
 /* On narrow screens the section links scroll sideways; fade the cut-off end so
    a half-visible word doesn't show as a stray mark. */
@@ -639,4 +623,73 @@ html[data-theme-pref="gray"] .foot [data-theme-option="gray"] {
     mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
     padding-right: 20px;
   }
+}
+
+/* ---- Pull cord (light/dark): hangs from the top of the window beside the logo ---- */
+.cord-slot {
+  position: relative;
+  align-self: stretch;
+  width: 28px;
+  flex-shrink: 0;
+  margin: 0 -8px 0 -14px; /* keep the nav's spacing: the slot sits in the gaps */
+}
+.cord {
+  position: absolute;
+  top: -20px; /* the nav sits 20px down; the cord hangs from the window's top edge */
+  left: calc(50% - 30px);
+  width: 60px;
+  height: 320px;
+  pointer-events: none;
+  color: currentColor;
+}
+.cord-svg { position: absolute; inset: 0; overflow: visible; }
+.cord-handle { fill: var(--mark-bar); }
+.cord-hit {
+  position: absolute;
+  top: 0;
+  left: 17px;
+  width: 26px;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 0 0 12px 12px;
+}
+.cord-hit:active { cursor: grabbing; }
+.cord-hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cord-hint {
+  position: absolute;
+  left: 46px;
+  white-space: nowrap;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: linear-gradient(#18703f, #0b4329);
+  border: 1px solid #46a06f;
+  box-shadow: 0 6px 20px rgb(11 67 41 / 0.35);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  translate: -6px 0;
+  transition: opacity 0.35s ease, translate 0.35s ease;
+  pointer-events: none;
+}
+.cord-hint::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  translate: 0 -50%;
+  rotate: 45deg;
+  background: #135a35;
+  border-left: 1px solid #46a06f;
+  border-bottom: 1px solid #46a06f;
+}
+.cord-hint.is-on {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cord-hint { transition: opacity 0.2s ease; translate: none; }
 }

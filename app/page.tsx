@@ -4,7 +4,6 @@ import {
   contact,
   currently,
   experience,
-  mountain,
   night,
   portrait,
   ringItems,
@@ -22,23 +21,27 @@ import ShowMore from "@/components/ShowMore";
 import Tabs from "@/components/Tabs";
 import ThemeToggle from "@/components/ThemeToggle";
 
+// Every section sits in the same centered column, so all the headings line up.
+// `wide` lets the content (the Projects ring) use the wider column below its heading.
 function Section({
   id,
   label,
+  wide,
   children,
 }: {
   id: string;
   label: string;
+  wide?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-label`} className="sec shell">
-      <div className="sec-head">
+    <section id={id} aria-labelledby={`${id}-label`} className="sec">
+      <div className="sec-head shell shell-narrow">
         <h2 id={`${id}-label`} className="t-section">
           {label}
         </h2>
       </div>
-      {children}
+      <div className={`shell ${wide ? "" : "shell-narrow"}`}>{children}</div>
     </section>
   );
 }
@@ -56,17 +59,17 @@ function RoleList({ roles }: { roles: Role[] }) {
           return (
             <li
               key={`${r.org}-${r.role}`}
-              className="grid grid-cols-[44px_minmax(0,1fr)] gap-x-4 gap-y-1 border-b border-line py-5 min-[701px]:grid-cols-[150px_44px_minmax(0,1fr)] min-[701px]:gap-x-5"
+              className="grid grid-cols-[60px_minmax(0,1fr)] gap-x-4 gap-y-1 border-b border-line py-5 min-[701px]:grid-cols-[130px_60px_minmax(0,1fr)] min-[701px]:gap-x-5"
             >
-              <p className="col-start-2 row-start-1 text-sm text-muted min-[701px]:col-start-1 min-[701px]:pt-0.5">{r.dates}</p>
+              <p className="col-start-2 row-start-1 text-[13px] text-muted min-[701px]:col-start-1 min-[701px]:pt-0.5">{r.dates}</p>
               <div className="col-start-1 row-span-2 row-start-1 min-[701px]:col-start-2 min-[701px]:row-span-1">
-                <OrgLogo logo={r.logo} size={44} />
+                <OrgLogo logo={r.logo} size={60} />
               </div>
               <div className="col-start-2 row-start-2 min-w-0 min-[701px]:col-start-3 min-[701px]:row-start-1">
-                <h3 className="text-[18px] leading-tight font-bold">{r.org}</h3>
-                <p className="mt-1 text-[15px] font-medium">{role}</p>
-                {prev && <p className="text-sm text-muted">Prev. {prev}</p>}
-                <p className="mt-2 max-w-[72ch] text-base leading-relaxed text-muted">{r.description}</p>
+                <h3 className="text-[16.5px] leading-tight font-bold">{r.org}</h3>
+                <p className="mt-1 text-sm font-medium">{role}</p>
+                {prev && <p className="text-[13px] text-muted">Prev. {prev}</p>}
+                <p className="mt-2 text-sm leading-relaxed text-muted">{r.description}</p>
               </div>
             </li>
           );
@@ -119,14 +122,6 @@ function PhotoButton({ href, filled, children }: { href: string; filled?: boolea
   );
 }
 
-function ArrowDown() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 5v14M5 12l7 7 7-7" />
-    </svg>
-  );
-}
-
 // Every section, in page order: feeds the top nav.
 const sections = [
   { id: "about", label: "About" },
@@ -157,26 +152,13 @@ export default function Home() {
           <h1 className="hero-name t-name">
             <span className="block">Ethan</span> <span className="block">Lu</span>
           </h1>
-          <div className="hero-bottom">
-            <p className="hero-line">{mountain.line}</p>
-            <div className="photo-btns">
-              <PhotoButton href="#projects" filled>
-                <ArrowDown />
-                See projects
-              </PhotoButton>
-              <PhotoButton href={resumeHref}>
-                <SocialIcon name="resume" size={16} />
-                Resume
-              </PhotoButton>
-            </div>
-          </div>
         </div>
 
         <Section id="about" label="About">
-          <div className="grid gap-14 min-[1001px]:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="grid gap-10 min-[801px]:grid-cols-[minmax(0,1fr)_230px]">
             <div className="space-y-6">
               {about.map((p, i) => (
-                <p key={p.slice(0, 24)} className={i === 0 ? "text-[23px] leading-[1.45]" : "text-muted"}>
+                <p key={p.slice(0, 24)} className={i === 0 ? "text-[19px] leading-[1.5]" : "text-[15px] leading-relaxed text-muted"}>
                   {p}
                 </p>
               ))}
@@ -205,12 +187,12 @@ export default function Home() {
                 </p>
               )}
             </div>
-            <div className="relative aspect-[4/5] w-full max-w-[300px] self-start overflow-hidden rounded-[20px]">
+            <div className="relative aspect-[4/5] w-full max-w-[230px] self-start overflow-hidden rounded-[20px]">
               <Image
                 src={portrait.src}
                 alt={portrait.alt}
                 fill
-                sizes="300px"
+                sizes="230px"
                 className="object-cover"
                 style={{ objectPosition: portrait.position }}
               />
@@ -218,7 +200,7 @@ export default function Home() {
           </div>
         </Section>
 
-        <Section id="projects" label="Projects">
+        <Section id="projects" label="Projects" wide>
           <ProjectCylinder items={ringItems} />
         </Section>
 
@@ -232,7 +214,7 @@ export default function Home() {
         </Section>
 
         <Section id="currently" label="Currently">
-          <ul className="grid gap-8 min-[801px]:grid-cols-2">
+          <ul className="grid gap-x-6 gap-y-10 min-[801px]:grid-cols-2">
             {currently.map((item) => (
               <li key={item.org}>
                 <ExternalLink
@@ -245,20 +227,20 @@ export default function Home() {
                     src={item.cover.src}
                     alt={item.org === "NY Startup Week" ? "New York Startup Week website" : `${item.org} logo`}
                     fill
-                    sizes="(min-width: 801px) 520px, 92vw"
+                    sizes="(min-width: 801px) 400px, 92vw"
                     className="cover-pop-art object-cover"
                   />
                 </ExternalLink>
-                <h3 className="t-company mt-5">{item.org}</h3>
-                <p className="mt-1 text-base font-medium">{item.role}</p>
-                <p className="mt-2 text-muted">{item.description}</p>
-                <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+                <h3 className="mt-4 text-[17px] leading-tight font-bold">{item.org}</h3>
+                <p className="mt-1 text-sm font-medium">{item.role}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{item.description}</p>
+                <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
                   {item.links.map((l) => (
                     <li key={l.href}>
                       <ExternalLink
                         href={l.href}
                         aria-label={`${item.org}: ${l.label} (opens in a new tab)`}
-                        className="inline-flex items-center gap-1 text-base font-medium text-accent hover:underline hover:underline-offset-4"
+                        className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline hover:underline-offset-4"
                       >
                         {l.label}
                         <Arrow />
@@ -274,14 +256,16 @@ export default function Home() {
         {/* The summit at night: the same mountain under the stars, closing the climb. */}
         <section id="contact" aria-labelledby="contact-label" className="night">
           <Image src={night.src} alt="" fill quality={80} sizes="100vw" className="night-photo" />
+          {/* The fully faded-in part of the photo: while it's under the nav, the nav goes white. */}
+          <div id="night-start" className="night-start" aria-hidden="true" />
           <div className="night-overlay" aria-hidden="true" />
-          <div className="shell">
+          <div className="shell shell-narrow">
             <h2 id="contact-label" className="t-connect max-w-[9ch]">
               {contact.heading}
             </h2>
             <p className="mt-5 max-w-[34ch] text-[19px] font-medium">{contact.body}</p>
           </div>
-          <div className="shell photo-btns">
+          <div className="shell shell-narrow photo-btns">
             {connectLinks.map((l) => (
               <PhotoButton key={l.href} href={l.href} filled={l.icon === "email"}>
                 <SocialIcon name={l.icon} size={16} />
