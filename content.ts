@@ -32,20 +32,26 @@ export const site = {
     : "http://localhost:3000",
 };
 
-// The Matterhorn photo in the hero and the Connect section (credit in the footer).
+// The Matterhorn photo, fixed behind the whole page. Photo by Nicolai Krämer on
+// Unsplash (https://unsplash.com/photos/reZbvcVASPI); the Unsplash license needs no credit.
 export const mountain = {
   src: "/photos/matterhorn.jpg",
   alt: "The Matterhorn at sunrise with its summit lit orange",
-  line: "I grew up in Cebu, and now I'm building products in New York City.",
-  credit: { label: "Photo by Nicolai Krämer on Unsplash", href: "https://unsplash.com/photos/reZbvcVASPI" },
+  line: "I grew up in Cebu, Philippines, and now I'm building products in New York City.",
 };
 
-// The two portraits beside the About text, in /public/photos. `position` picks the
-// crop and `zoom` (optional) moves in on that spot, for shots taken from farther back.
-export const portraits = [
-  { src: "/photos/ethan-park.jpg", alt: "Ethan Lu in a navy polo under the trees in a park", position: "50% 12%" },
-  { src: "/photos/ethan-suit.jpg", alt: "Ethan Lu in a black suit by floor-to-ceiling windows", position: "50% 42%", zoom: 1.3 },
-];
+// The Matterhorn at night under the stars, behind Connect at the end of the page.
+// Unsplash photo 4yBogrmcEmM (https://unsplash.com/photos/4yBogrmcEmM), 3840x2560.
+export const night = {
+  src: "/photos/matterhorn-night.jpg",
+};
+
+// The portrait beside the About text, in /public/photos. `position` picks the crop.
+export const portrait = {
+  src: "/photos/ethan-park.jpg",
+  alt: "Ethan Lu in a navy polo under the trees in a park",
+  position: "50% 12%",
+};
 
 export const about = [
   "Hi, I'm Ethan, a junior at NYU studying Business Technology Management, with minors in Math and Financial Risk Engineering. I grew up in Cebu, Philippines, and am now building in New York City.",
@@ -79,8 +85,10 @@ export const currently: {
     description:
       "A decentralized, citywide event series connecting NYC startups, VCs, founders, and universities. Launching in the spring of 2027.",
     links: [
-      { label: "nysw.org", href: "https://nysw.org" },
+      { label: "Website", href: "https://nysw.org" },
       { label: "Instagram", href: "https://www.instagram.com/nystartupweek/" },
+      { label: "X", href: "https://x.com/nystartupweek" },
+      { label: "LinkedIn", href: "https://www.linkedin.com/company/nyc-startup-week" },
     ],
   },
 ];
@@ -157,22 +165,22 @@ export const campusInvolvement: Role[] = [
   {
     org: "NYU Product Management Club",
     logo: logos.nyuPmc,
-    role: "Director of Outreach, prev. Director of Mentorship",
+    role: "Vice President, prev. Director of Outreach & Director of Mentorship",
     dates: "Dec 2025 – Present",
     description:
-      "Secured 35+ speakers for weekly panels, growing attendance 103% across 14 events and club membership 32%. Before that, built the mentorship program from scratch, pairing 18 PM mentors with mentees.",
+      "Now Vice President of NYU PMC. As Director of Outreach, secured 35+ speakers for weekly panels, growing attendance 103% across 14 events and club membership 32%. Before that, built the mentorship program from scratch, pairing 18 PM mentors with mentees.",
   },
 ];
 
-// Projects show with a screenshot of the site (`shot`, in /public/shots, 1276px
-// wide; replace it when the project changes). `role` and `year` are optional.
-// Each description is a list of paragraphs.
+// Projects: a hero image on the turning cylinder (`shot`, in /public/shots, 16:10,
+// 1600x1000), and a row in the list beside it with the first paragraph of the
+// description and a `cta` link. `role` and `year` are optional.
 export type Project = {
   title: string;
   shot: string;
+  cta: string;
   description: string[];
   href: string;
-  kind: string;
   role?: string;
   year?: string;
 };
@@ -180,32 +188,33 @@ export type Project = {
 export const projects: Project[] = [
   {
     title: "Be1Space",
-    shot: "/shots/be1space.jpg",
+    shot: "/shots/be1space-header.jpg",
+    cta: "Visit site",
     description: [
       "Find your perfect space. A study space finder for students that surfaces cafes, libraries, coworking spots, and lounges near NYU.",
       "Filter by WiFi, quiet, price, NYU discounts, and whether laptops are OK.",
     ],
     href: "https://be1space.vercel.app/",
-    kind: "Web app",
     role: "Product Manager",
     year: "2026",
   },
   {
     title: "LedgerLine",
-    shot: "/shots/ledgerline.jpg",
+    shot: "/shots/ledgerline-hero.jpg",
+    cta: "View prototype",
     description: [
       "Company spend by team, by person, by subscription. Tracks spend per employee and flags departed employees who are still being billed, with what each one costs every month and the total wasted so far.",
       "A review queue handles unassigned charges on shared cards, with a best guess at who owns each one.",
     ],
     href: "https://ledgerline-spend.vercel.app/",
-    kind: "Web app",
   },
 ];
 
-// Cards on the turning ring in Projects, in order. Add an entry to add a card.
+// Cards on the turning Projects cylinder, in order. NY Startup Week and Grab a
+// Slice have their own place in Currently, so only projects go here.
 export type RingItem = {
   title: string;
-  image: string; // about 16:10
+  image: string; // 16:10
   href: string;
   description: string[];
   meta?: string; // role and year
@@ -218,27 +227,10 @@ const fromProject = (p: Project): RingItem => ({
   href: p.href,
   description: p.description,
   meta: [p.role, p.year].filter(Boolean).join(", ") || undefined,
+  cta: p.cta,
 });
 
-export const ringItems: RingItem[] = [
-  fromProject(projects[0]),
-  {
-    title: "NY Startup Week",
-    image: "/covers/nysw-og.jpg",
-    href: "https://nysw.org",
-    meta: "Co-Founder",
-    description: ["Founder, investor and builder events across New York City."],
-  },
-  fromProject(projects[1]),
-  {
-    title: "Grab a Slice",
-    image: "/covers/grab-a-slice.png",
-    href: "https://www.instagram.com/grabaslice_nyc/",
-    meta: "Director & Host",
-    description: ["Street-style content about the people shaping the IRL economy."],
-    cta: "Instagram",
-  },
-];
+export const ringItems: RingItem[] = projects.map(fromProject);
 
 // The Connect buttons (Email first) and the About links. Icons available: x, github,
 // linkedin, medium, substack, resume, email (see components/SocialIcon.tsx).

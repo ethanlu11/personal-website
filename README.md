@@ -1,72 +1,36 @@
 # Ethan Lu — personal website
 
-My personal site: **[ethanlu.vercel.app](https://ethanlu.vercel.app)**
+**Live at [ethanlu.vercel.app](https://ethanlu.vercel.app)**
 
-I'm a junior at NYU studying Business Technology Management, from Cebu, Philippines, and building in New York. Scrolling down the page climbs the Matterhorn: each section is a stop on the Hörnli ridge route with its altitude, from Zermatt (1,620 m) to the summit (4,478 m).
+My portfolio. I'm a junior at NYU studying Business Technology Management, from Cebu, Philippines, and building products in New York City. The site covers who I am, my projects, my experience, what I'm working on now, and how to reach me.
 
-## Highlights
-
-- **One photo, top and bottom**: the hero shows the whole mountain at sunrise; the Connect section shows the same photo cropped in on the lit summit.
-- **Archivo throughout**: the wide, heavy cut for the name and headings, regular width for everything else.
-- **Navy and orange**, taken from the photo's sky and the light on the summit. Dark by default; switch with the footer toggle or <kbd>D</kbd>, and the choice is remembered.
-- **Details**: the nav is white over the photo and solid below it, shows where you are on the page, and Experience has Professional / Campus tabs.
-
-The design notes and approved mockups are in [`redesign/`](redesign/).
+The design is built around the Matterhorn: a sunrise photo of the mountain stays behind the page as you scroll, and the site closes on the same mountain at night. Projects turn on a 3D carousel you can drag, and the site has a light and a dark theme (dark by default; switch in the footer or press <kbd>D</kbd>).
 
 ## Built with
 
-[Next.js](https://nextjs.org) 16 (App Router) · React 19 · TypeScript · [Tailwind CSS](https://tailwindcss.com) 4 · deployed on [Vercel](https://vercel.com)
+- [Next.js](https://nextjs.org) 16 (App Router), React 19 and TypeScript
+- [Tailwind CSS](https://tailwindcss.com) 4 and the Archivo font
+- Hosted on [Vercel](https://vercel.com)
 
-## Editing the content
+## Running it locally
 
-All of the site's text and links live in **[`content.ts`](content.ts)**: the Matterhorn photo, portraits, About, projects, experience, Currently, and contact links. Change that file and the page updates; the components shouldn't need touching.
-
-| To change | Edit |
-| --- | --- |
-| Words, roles, projects, links | `content.ts` |
-| Photos, logos, covers, project screenshots | `public/photos`, `public/logos`, `public/covers`, `public/shots` |
-| Resume | replace `public/resume.pdf` |
-| Colors and fonts | the tokens at the top of `app/globals.css` |
-
-## Project structure
-
-```
-app/
-  page.tsx               the page: hero, sections, and footer
-  layout.tsx             fonts and metadata
-  globals.css            color tokens, type roles, hero and Connect layout
-  opengraph-image.tsx    the link-preview image
-  icon.svg               favicon
-components/
-  ThemeToggle.tsx        footer Light / Dark switch and the D shortcut
-  SiteNav.tsx            top bar with section links, white over the hero
-  Tabs.tsx, ShowMore.tsx, OrgLogo.tsx, SocialIcon.tsx, Mark.tsx, ExternalLink.tsx
-lib/
-  theme.ts, theme-client.ts   theme preference and switching
-  click.ts               the synthesized switch click
-content.ts               all site copy and links
-public/                  photos, logos, covers, and the resume
-```
-
-`AGENTS.md` and `CLAUDE.md` are notes for AI coding tools; `next dev` keeps `AGENTS.md` up to date.
-
-## Running locally
+You need [Node.js](https://nodejs.org) 20 or later.
 
 ```bash
 npm install
-npm run dev     # http://localhost:3000
-npm run lint
-npm run build   # production build
+npm run dev     # open http://localhost:3000
 ```
 
-## Deploying
-
-The site is hosted on Vercel as the `personal-website` project, at `ethanlu.vercel.app`. Deploy the current code with:
+Other commands:
 
 ```bash
-vercel deploy --prod
+npm run lint    # check the code
+npm run build   # production build
+npm start       # serve the production build
 ```
 
-## Credits
+All of the text and links are in [`content.ts`](content.ts), and the images are in [`public/`](public/).
 
-Matterhorn photo by [Nicolai Krämer on Unsplash](https://unsplash.com/photos/reZbvcVASPI).
+## Photo credits
+
+Matterhorn at sunrise by [Nicolai Krämer](https://unsplash.com/photos/reZbvcVASPI) and at night ([photo](https://unsplash.com/photos/4yBogrmcEmM)), both on Unsplash.

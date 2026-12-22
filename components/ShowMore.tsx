@@ -2,8 +2,9 @@
 
 import { Children, useState } from "react";
 
-// Shows the first `initial` children, then a "Show more" button that reveals the
-// rest (and "Show less" to fold them back). With `initial` or fewer children it
+// Shows the first `initial` children, then a "Show 2 more roles" button that
+// reveals the rest (and "Show less" to fold them back). The button is a
+// centered green glossy button, so it reads as a next step. With `initial` or fewer children it
 // renders them all and no button.
 export default function ShowMore({ initial, children }: { initial: number; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -14,14 +15,9 @@ export default function ShowMore({ initial, children }: { initial: number; child
     <>
       {open ? items : items.slice(0, initial)}
       {hidden > 0 && (
-        <li className="list-none pt-8">
-          <button
-            type="button"
-            aria-expanded={open}
-            onClick={() => setOpen((o) => !o)}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line px-4 py-2.5 text-base font-medium transition-colors hover:border-fg"
-          >
-            {open ? "Show less" : `Show more (${hidden})`}
+        <li className="show-more">
+          <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={`gloss ${open ? "gloss-neutral" : "gloss-accent"}`}>
+            {open ? "Show less" : `Show ${hidden} more ${hidden === 1 ? "role" : "roles"}`}
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"

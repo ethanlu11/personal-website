@@ -2,7 +2,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Light: pale paper, navy ink, a burnt orange accent dark enough to read on white. */
+/* Light: pale paper, navy ink, a dark green accent. */
 :root {
   --bg: #f5f7fb;
   --fg: #141a33;
@@ -11,13 +11,14 @@
   --surface: #ffffff;
   --tray: #e6eaf3;
   --tray-active: #ffffff;
-  --accent: #a3440c;
+  --accent: #17633f;
   --page: #f5f7fb;
   --name-shadow: transparent;
   color-scheme: light;
 }
 
-/* Dark (the default): the navy of the photo's sky, with the orange of the lit summit. */
+/* Dark (the default): the navy of the photo's sky, with a green accent light
+   enough to read on it (the buttons use a deeper green). */
 .dark {
   --bg: #0b1428;
   --fg: #eef1f8;
@@ -26,7 +27,7 @@
   --surface: #121d38;
   --tray: #1a2747;
   --tray-active: #2f4170;
-  --accent: #ff9d57;
+  --accent: #4cb782;
   --page: #0b1428;
   color-scheme: dark;
 }
@@ -96,13 +97,6 @@ html[data-theme-pref="gray"] [data-theme-option="gray"] {
   line-height: 1;
   letter-spacing: -0.03em;
 }
-.t-project {
-  font-stretch: 125%;
-  font-weight: 800;
-  font-size: clamp(1.9rem, 3vw, 2.75rem);
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
 .t-section {
   font-stretch: 115%;
   font-weight: 700;
@@ -115,41 +109,174 @@ html[data-theme-pref="gray"] [data-theme-option="gray"] {
   line-height: 1.2;
 }
 
-/* Buttons over the photos: white fill or a white outline. */
-.photo-btn {
+/* Glossy buttons, after the Connect button on newa.sh: a radial gradient that
+   darkens toward the bottom middle, a lighter edge, a thin highlight along the
+   top and a soft glow under it. On hover it lifts and grows like the Currently
+   covers; it tilts and shrinks a little when pressed. Used for every button on the page: the hero, the Experience
+   tabs, Show more and the Connect links.
+   - .gloss-accent: dark green, for the main action.
+   - .gloss-neutral: navy in dark, pale gray in light, for everything else. */
+.gloss {
+  --g-in: #1a2440; /* gradient, bottom middle */
+  --g-out: #2a3657; /* gradient, edges */
+  --g-edge: #3b4a73;
+  --g-fg: #fff;
+  --g-glow: rgb(0 0 0 / 0.5);
+  --g-shine: rgb(255 255 255 / 0.5);
+  position: relative;
   display: inline-flex;
   align-items: center;
-  border-radius: 999px;
-  padding: 12px 24px;
-  font-size: 16px;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--g-edge);
+  border-radius: 11px;
+  background: radial-gradient(95% 60% at 50% 75%, var(--g-in) 0%, var(--g-out) 100%);
+  box-shadow:
+    0 4px 16px -8px var(--g-glow),
+    inset 0 1px 6px -4px #fff;
+  color: var(--g-fg);
+  font-size: 15px;
   font-weight: 600;
-  line-height: 1.2;
-  border: 1.5px solid #fff;
-  color: #fff;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 0.2s ease-out;
 }
-.photo-btn:hover {
-  background: rgb(255 255 255 / 0.12);
+.gloss::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 10%;
+  width: 60%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--g-shine), transparent);
+  pointer-events: none;
 }
-.photo-btn-fill {
-  background: #fff;
-  color: #12152b;
+.gloss:hover,
+.gloss:focus-visible {
+  /* Pops out like the Currently covers. */
+  transform: translateY(-3px) scale(1.05);
+  filter: brightness(1.1);
+  box-shadow:
+    0 14px 26px -10px var(--g-glow),
+    0 4px 10px -4px rgb(0 0 0 / 0.3),
+    inset 0 1px 6px -4px #fff;
 }
-.photo-btn-fill:hover {
-  background: #e6e9f2;
+.gloss:active {
+  transform: rotate(1deg) scale(0.95);
+}
+.gloss svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+:root:not(.dark) .gloss-neutral {
+  --g-in: #e6e9f1;
+  --g-out: #fbfcfe;
+  --g-edge: #d3d8e4;
+  --g-fg: #141a33;
+  --g-glow: rgb(20 26 51 / 0.35);
+  --g-shine: #fff;
+}
+.gloss.gloss-accent {
+  --g-in: #0b4329;
+  --g-out: #18703f;
+  --g-edge: #46a06f;
+  --g-fg: #fff;
+  --g-glow: #18703f;
+  --g-shine: rgb(255 255 255 / 0.6);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gloss {
+    transition: none;
+  }
+  .gloss:hover,
+  .gloss:focus-visible,
+  .gloss:active {
+    transform: none;
+  }
 }
 
-/* Hero: the full mountain at sunrise. Same in light and dark. */
-.hero-photo {
+/* Section sub-tabs (Experience): two glossy buttons; the chosen one is green. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+/* "Show 3 more roles" under Experience: centered. */
+.show-more {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  padding-top: 32px;
+}
+
+:root {
+  --r-md: 20px; /* covers and portrait */
+  --r-sm: 14px; /* org logos */
+  /* The overlay over the mountain (components/Scene.tsx): a navy sampled from the
+     photo's sky in dark, its pale horizon in light. */
+  --scene-tint: 11 20 40;
+  /* Translucent panel behind text that sits on the photo. */
+  --panel: rgb(11 20 40 / 0.55);
+}
+:root:not(.dark) {
+  --scene-tint: 236 240 248;
+  --panel: rgb(255 255 255 / 0.6);
+}
+
+/* One mountain behind the whole page: a real fixed element (not
+   background-attachment, which iOS ignores). 100lvh keeps it from resizing as
+   mobile browser bars show and hide. Content scrolls over it. */
+.scene {
+  position: fixed;
+  inset: 0;
+  height: 100lvh;
+  z-index: -1;
+  pointer-events: none;
+}
+.scene-photo {
   object-fit: cover;
   object-position: 50% 20%;
 }
+/* One overlay for the whole page. Its opacity (--depth) rises as you scroll, so
+   the page darkens evenly with no edges between sections. */
+.scene-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--scene-tint));
+  opacity: var(--depth, 0.08);
+}
+@media (max-width: 700px) {
+  .scene-photo {
+    object-position: 19% 20%;
+  }
+}
+
+/* Hero: the name and intro over the top of the scene. Same in light and dark. */
+.hero {
+  position: relative;
+  height: 88svh;
+  min-height: 560px;
+  color: #fff;
+}
+/* Darkens only behind the nav and the name, fading out with no edge. */
 .hero-overlay {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to bottom, rgb(13 16 32 / 0.4), transparent 22%, transparent 62%, rgb(13 16 32 / 0.75)),
-    radial-gradient(60% 55% at 100% 12%, rgb(13 22 52 / 0.75), transparent);
+    linear-gradient(to bottom, rgb(13 16 32 / 0.4), transparent 22%),
+    radial-gradient(60% 55% at 100% 12%, rgb(13 22 52 / 0.6), transparent);
+  pointer-events: none;
 }
 .hero-name {
   position: absolute;
@@ -179,9 +306,6 @@ html[data-theme-pref="gray"] [data-theme-option="gray"] {
   gap: 12px;
 }
 @media (max-width: 700px) {
-  .hero-photo {
-    object-position: 19% 20%;
-  }
   .hero-name {
     right: 5%;
     top: 15%;
@@ -190,62 +314,6 @@ html[data-theme-pref="gray"] [data-theme-option="gray"] {
     flex-direction: column;
     align-items: flex-start;
   }
-}
-
-/* Connect: the same photo, cropped closer on the lit summit. */
-.connect-photo {
-  object-fit: cover;
-  object-position: 50% 20%;
-  transform: scale(1.55);
-  transform-origin: 12% 6%;
-}
-.connect-overlay {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to bottom, transparent 60%, rgb(11 20 40 / 0.75)),
-    linear-gradient(to left, rgb(11 20 40 / 0.8), rgb(11 20 40 / 0.55) 38%, transparent 60%);
-}
-.connect-text {
-  position: absolute;
-  left: 56%;
-  right: 4%;
-  top: 12%;
-}
-.connect-btns {
-  position: absolute;
-  left: 4%;
-  bottom: 5%;
-}
-@media (max-width: 700px) {
-  .connect-photo {
-    transform: none;
-    object-position: 14% 20%;
-  }
-  .connect-overlay {
-    background: linear-gradient(to bottom, rgb(13 16 32 / 0.4), transparent 22%, transparent 45%, rgb(13 16 32 / 0.85) 75%);
-  }
-  /* Text sits right above the buttons, below the summit. */
-  .connect-body {
-    position: absolute;
-    left: 5%;
-    right: 5%;
-    bottom: 5%;
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
-  }
-  .connect-text,
-  .connect-btns {
-    position: static;
-  }
-}
-
-:root {
-  --r-lg: 28px; /* hero and Connect */
-  --r-md: 20px; /* covers, carousel cards, portraits */
-  --r-sm: 14px; /* org logos */
-  --inset: 12px; /* gap between the big photos and the window edge */
 }
 
 /* The one column every section sits in. */
@@ -264,25 +332,58 @@ html[data-theme-pref="gray"] [data-theme-option="gray"] {
   gap: 2px 14px;
   margin-bottom: 28px;
 }
-
-/* Hero and Connect: rounded photo cards set in from the window edge. */
-.hero,
-.connect {
+/* Connect: the Matterhorn at night, full width. Text at the top left, buttons at
+   the bottom left. Same in light and dark. The top edge fades into the page so
+   the scene stays continuous. */
+.night {
   position: relative;
-  margin: var(--inset);
-  border-radius: var(--r-lg);
-  overflow: hidden;
   isolation: isolate;
+  overflow: hidden;
+  margin-top: clamp(72px, 9vw, 112px);
+  min-height: max(600px, 100svh);
+  /* The bottom leaves room for the footer, which sits over the photo. */
+  padding: clamp(132px, 13vw, 172px) 0 calc(clamp(40px, 5vw, 64px) + var(--foot-h));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+  color: #fff;
+  scroll-margin-top: -40px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%);
+  mask-image: linear-gradient(to bottom, transparent, #000 14%);
+}
+/* The footer sits on the bottom of the night photo, so the photo runs to the
+   very end of the page. White text, as on the rest of the photo. */
+:root {
+  --foot-h: 72px;
+}
+.foot {
+  position: relative;
+  z-index: 1;
+  min-height: var(--foot-h);
+  margin-top: calc(var(--foot-h) * -1);
+  padding-bottom: 8px;
+  color: rgb(255 255 255 / 0.7);
+}
+.foot [data-theme-option] {
+  color: rgb(255 255 255 / 0.6);
+}
+.foot [data-theme-option]:hover,
+html[data-theme-pref="light"] .foot [data-theme-option="light"],
+html[data-theme-pref="gray"] .foot [data-theme-option="gray"] {
   color: #fff;
 }
-.hero {
-  height: calc(88svh - var(--inset));
-  min-height: 560px;
+.night-photo {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 50% 75%;
 }
-.connect {
-  height: 76svh;
-  min-height: 560px;
-  margin-top: clamp(72px, 9vw, 112px);
+/* Darkens a little behind the text at the top, nothing elsewhere. */
+.night-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, rgb(11 20 40 / 0.35), transparent 45%);
 }
 
 /* Covers pop toward you on hover: the panel lifts, its shadow deepens, and the
@@ -316,133 +417,146 @@ html[data-theme-pref="gray"] [data-theme-option="gray"] {
   transform: scale(1.08);
 }
 
-/* Project ring: cards stand on a circle that turns one card at a time. */
-.ring-view {
-  --w: clamp(230px, 36vw, 400px);
+/* Projects: the turning cylinder in the middle, and below it the project at
+   the front: its title, description and link, centered. The others wait in the
+   same grid cell, faded out. */
+.proj-captions {
+  display: grid;
+  max-width: 600px;
+  margin: 4px auto 0;
+  text-align: center;
+}
+.proj-caption {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0.35s;
+}
+.proj-caption[aria-hidden="false"] {
+  opacity: 1;
+  visibility: visible;
+}
+.proj-captions.is-still {
+  gap: 28px;
+}
+.proj-captions.is-still .proj-caption {
+  grid-area: auto;
+}
+
+/* Hero cards standing on a cylinder that turns at a constant speed (after
+   newa.sh). Each project appears once; the far card shows its white back. The
+   radius is sized for at least 4 cards (--slots), so two cards still sit on a
+   real circle. --loop is the time for one full turn; change it here. Drag it
+   sideways to turn it by hand. */
+.cyl {
+  --loop: 16s;
+  --w: clamp(220px, 26vw, 340px);
+  --corner: 16px;
   --h: calc(var(--w) * 0.625);
-  height: calc(var(--h) * 1.18);
-  /* Full window width, clipped, so side cards can run off a phone screen. */
-  margin-inline: calc(50% - 50vw);
+}
+.cyl-view {
+  height: calc(var(--h) * 1.3);
   overflow-x: clip;
-  perspective: 1500px;
+  perspective: 1200px;
   display: grid;
   place-items: center;
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
-.ring-view.is-dragging {
-  cursor: grabbing;
-}
-.ring-spin {
+.cyl-ring {
   --step: calc(360deg / var(--n));
-  --r: calc(var(--w) * 0.56 / tan(var(--step) / 2));
+  /* Spaced a little wider than the cards, as on newa.sh, so there are gaps. */
+  --r: calc(var(--w) * 0.62 / tan(180deg / var(--slots)));
   position: relative;
   width: var(--w);
   height: var(--h);
   transform-style: preserve-3d;
-  transform: translateZ(calc(var(--r) * -1)) rotateX(-5deg) rotateY(calc(var(--turn) * var(--step) * -1));
-  transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.1, 1);
+  animation: cyl-spin var(--loop) linear infinite;
 }
-.is-dragging .ring-spin {
-  transition: none;
+@keyframes cyl-spin {
+  from {
+    transform: translateZ(calc(var(--r) * -1)) rotateY(0deg);
+  }
+  to {
+    transform: translateZ(calc(var(--r) * -1)) rotateY(-360deg);
+  }
 }
-.ring-card {
+.cyl-card {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
   transform: rotateY(calc(var(--i) * var(--step))) translateZ(var(--r));
 }
-.ring-face,
-.ring-back {
+.cyl-face,
+.cyl-back {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: var(--r-md);
+  border-radius: var(--corner);
   backface-visibility: hidden;
 }
-.ring-face {
-  background: var(--surface);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+.cyl-face {
+  background: #000;
 }
-.ring-face::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--bg);
-  opacity: 0.45;
-  transition: opacity 0.6s ease;
+.cyl-face img {
+  -webkit-user-drag: none;
   pointer-events: none;
 }
-.ring-card.is-front .ring-face::after {
-  opacity: 0;
-}
-.ring-back {
-  background: var(--tray);
-  transform: rotateY(180deg);
-}
-.ring-face img {
-  width: 100%;
-  height: 100%;
+.cyl-face img {
   object-fit: cover;
   object-position: top;
-  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.ring-card.is-front .ring-face:hover img {
-  transform: scale(1.05);
+.cyl-back {
+  background: #fff;
+  transform: rotateY(180deg);
 }
-
-/* All captions share one grid cell, so the page never jumps as the ring turns. */
-.ring-captions {
-  display: grid;
-  max-width: 620px;
-  margin: 36px auto 0;
-  text-align: center;
+.dark .cyl-back {
+  background: var(--tray);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
-.ring-caption {
-  grid-area: 1 / 1;
-  visibility: hidden;
-  opacity: 0;
-  transition: opacity 0.3s ease, visibility 0s 0.3s;
+.cyl-view.is-dragging {
+  cursor: grabbing;
 }
-.ring-caption.is-front {
-  visibility: visible;
-  opacity: 1;
-  transition: opacity 0.4s ease 0.25s;
-}
-.ring-controls {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 24px;
-}
-.ring-btn {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--fg);
-  cursor: pointer;
-  transition: border-color 0.2s ease;
-}
-.ring-btn:hover {
-  border-color: var(--fg);
-}
-
-@media (max-width: 700px) {
-  .ring-view {
-    --w: 66vw;
+@media (max-width: 800px) {
+  .cyl {
+    --w: 56vw;
   }
 }
+/* Reduced motion: no turning. The cards lie flat in a row you scroll by hand,
+   each with its own caption. */
 @media (prefers-reduced-motion: reduce) {
-  .ring-spin,
-  .ring-face::after,
-  .ring-face img,
-  .ring-caption,
+  .cyl-view {
+    height: auto;
+    perspective: none;
+    display: block;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+  .cyl-ring {
+    display: flex;
+    gap: 20px;
+    width: max-content;
+    height: auto;
+    transform: none;
+    animation: none;
+  }
+  .cyl-card {
+    position: static;
+    width: var(--w);
+    transform: none;
+    scroll-snap-align: start;
+  }
+  .cyl-face {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+  }
+  .cyl-back {
+    display: none;
+  }
   .cover-pop,
   .cover-pop-art,
   .nav {

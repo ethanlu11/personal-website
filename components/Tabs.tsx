@@ -26,7 +26,7 @@ export default function Tabs({ tabs }: { tabs: { label: string; content: React.R
 
   return (
     <div>
-      <div role="tablist" onKeyDown={onKeyDown} className="mb-6 flex gap-7">
+      <div role="tablist" onKeyDown={onKeyDown} className="tabs">
         {tabs.map((t, i) => (
           <button
             key={t.label}
@@ -40,9 +40,7 @@ export default function Tabs({ tabs }: { tabs: { label: string; content: React.R
             aria-controls={`${id}-panel-${i}`}
             tabIndex={active === i ? 0 : -1}
             onClick={() => setActive(i)}
-            className={`cursor-pointer border-b-2 pb-1.5 text-base font-medium transition-colors ${
-              active === i ? "border-accent text-accent" : "border-transparent text-muted hover:text-fg"
-            }`}
+            className={`gloss ${active === i ? "gloss-accent" : "gloss-neutral"}`}
           >
             {t.label}
           </button>

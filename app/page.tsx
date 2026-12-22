@@ -5,7 +5,8 @@ import {
   currently,
   experience,
   mountain,
-  portraits,
+  night,
+  portrait,
   ringItems,
   site,
   type Role,
@@ -15,27 +16,18 @@ import ExternalLink, { Arrow } from "@/components/ExternalLink";
 import OrgLogo from "@/components/OrgLogo";
 import SocialIcon from "@/components/SocialIcon";
 import SiteNav from "@/components/SiteNav";
-import ProjectRing from "@/components/ProjectRing";
+import ProjectCylinder from "@/components/ProjectCylinder";
+import Scene from "@/components/Scene";
 import ShowMore from "@/components/ShowMore";
 import Tabs from "@/components/Tabs";
 import ThemeToggle from "@/components/ThemeToggle";
-
-// Scrolling down climbs the Matterhorn's Hörnli ridge: each section names a stop
-// on the route and its altitude, ending at the summit in Connect.
-const altitude = {
-  about: "Zermatt, 1,620 m",
-  projects: "Schwarzsee, 2,583 m",
-  experience: "Hörnli Hut, 3,260 m",
-  currently: "Solvay Hut, 4,003 m",
-  contact: "Summit, 4,478 m",
-};
 
 function Section({
   id,
   label,
   children,
 }: {
-  id: keyof typeof altitude;
+  id: string;
   label: string;
   children: React.ReactNode;
 }) {
@@ -45,7 +37,6 @@ function Section({
         <h2 id={`${id}-label`} className="t-section">
           {label}
         </h2>
-        <p className="text-base font-semibold text-accent">{altitude[id]}</p>
       </div>
       {children}
     </section>
@@ -112,9 +103,11 @@ function IconLink({
   return link.href.startsWith("mailto:") ? <a {...props}>{body}</a> : <ExternalLink {...props}>{body}</ExternalLink>;
 }
 
-// A white button over the photos. Email and on-page links open in place; the rest in a new tab.
+// A glossy button (see .gloss in globals.css): dark green for the main action, navy
+// or pale gray otherwise. Email and on-page links open in place; the rest in a
+// new tab.
 function PhotoButton({ href, filled, children }: { href: string; filled?: boolean; children: React.ReactNode }) {
-  const className = `photo-btn ${filled ? "photo-btn-fill" : ""}`;
+  const className = `gloss ${filled ? "gloss-accent" : "gloss-neutral"}`;
   return href.startsWith("mailto:") || href.startsWith("#") ? (
     <a href={href} className={className}>
       {children}
@@ -123,6 +116,14 @@ function PhotoButton({ href, filled, children }: { href: string; filled?: boolea
     <ExternalLink href={href} className={className}>
       {children}
     </ExternalLink>
+  );
+}
+
+function ArrowDown() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 5v14M5 12l7 7 7-7" />
+    </svg>
   );
 }
 
@@ -146,19 +147,12 @@ const connectLinks = [...contact.links].sort((a, b) => Number(b.icon === "email"
 export default function Home() {
   return (
     <>
+      <Scene />
       <SiteNav sections={sections} resume={resumeHref} name={site.name} />
 
       <main id="top">
+        {/* The mountain itself is the fixed scene behind the page (components/Scene.tsx). */}
         <div id="hero" className="hero">
-          <Image
-            src={mountain.src}
-            alt={mountain.alt}
-            fill
-            quality={90}
-            sizes="100vw"
-            preload
-            className="hero-photo"
-          />
           <div className="hero-overlay" aria-hidden="true" />
           <h1 className="hero-name t-name">
             <span className="block">Ethan</span> <span className="block">Lu</span>
@@ -167,15 +161,19 @@ export default function Home() {
             <p className="hero-line">{mountain.line}</p>
             <div className="photo-btns">
               <PhotoButton href="#projects" filled>
+                <ArrowDown />
                 See projects
               </PhotoButton>
-              <PhotoButton href={resumeHref}>Resume</PhotoButton>
+              <PhotoButton href={resumeHref}>
+                <SocialIcon name="resume" size={16} />
+                Resume
+              </PhotoButton>
             </div>
           </div>
         </div>
 
         <Section id="about" label="About">
-          <div className="grid gap-14 min-[1001px]:grid-cols-[minmax(0,1fr)_400px]">
+          <div className="grid gap-14 min-[1001px]:grid-cols-[minmax(0,1fr)_300px]">
             <div className="space-y-6">
               {about.map((p, i) => (
                 <p key={p.slice(0, 24)} className={i === 0 ? "text-[23px] leading-[1.45]" : "text-muted"}>
@@ -207,29 +205,21 @@ export default function Home() {
                 </p>
               )}
             </div>
-            <div className="grid max-w-[440px] grid-cols-2 gap-3 self-start">
-              {portraits.map((photo) => (
-                <div key={photo.src} className="relative aspect-[4/5] overflow-hidden rounded-[20px]">
-                  <Image
-                    src={photo.src}
-                    alt={photo.alt}
-                    fill
-                    sizes="(min-width: 1001px) 220px, 46vw"
-                    className="object-cover"
-                    style={{
-                      objectPosition: photo.position,
-                      transform: photo.zoom ? `scale(${photo.zoom})` : undefined,
-                      transformOrigin: photo.position,
-                    }}
-                  />
-                </div>
-              ))}
+            <div className="relative aspect-[4/5] w-full max-w-[300px] self-start overflow-hidden rounded-[20px]">
+              <Image
+                src={portrait.src}
+                alt={portrait.alt}
+                fill
+                sizes="300px"
+                className="object-cover"
+                style={{ objectPosition: portrait.position }}
+              />
             </div>
           </div>
         </Section>
 
         <Section id="projects" label="Projects">
-          <ProjectRing items={ringItems} />
+          <ProjectCylinder items={ringItems} />
         </Section>
 
         <Section id="experience" label="Experience">
@@ -247,7 +237,7 @@ export default function Home() {
               <li key={item.org}>
                 <ExternalLink
                   href={item.links[0].href}
-                  aria-label={`${item.org} on ${item.links[0].label}`}
+                  aria-label={`${item.org}: ${item.links[0].label} (opens in a new tab)`}
                   className="cover-pop aspect-video"
                   style={{ background: item.cover.bg }}
                 >
@@ -267,7 +257,7 @@ export default function Home() {
                     <li key={l.href}>
                       <ExternalLink
                         href={l.href}
-                        aria-label={`${item.org} on ${l.label} (opens in a new tab)`}
+                        aria-label={`${item.org}: ${l.label} (opens in a new tab)`}
                         className="inline-flex items-center gap-1 text-base font-medium text-accent hover:underline hover:underline-offset-4"
                       >
                         {l.label}
@@ -281,36 +271,31 @@ export default function Home() {
           </ul>
         </Section>
 
-        {/* The same photo as the hero, cropped closer on the lit summit. */}
-        <section id="contact" aria-labelledby="contact-label" className="connect">
-          <Image src={mountain.src} alt="" fill quality={90} sizes="155vw" className="connect-photo" />
-          <div className="connect-overlay" aria-hidden="true" />
-          <div className="connect-body">
-            <div className="connect-text">
-              <p className="text-base font-semibold">{altitude.contact}</p>
-              <h2 id="contact-label" className="t-connect mt-3 max-w-[9ch]">
-                {contact.heading}
-              </h2>
-              <p className="mt-5 max-w-[34ch] text-[19px] font-medium">{contact.body}</p>
-            </div>
-            <div className="connect-btns photo-btns">
-              {connectLinks.map((l) => (
-                <PhotoButton key={l.href} href={l.href} filled={l.icon === "email"}>
-                  {l.label}
-                </PhotoButton>
-              ))}
-            </div>
+        {/* The summit at night: the same mountain under the stars, closing the climb. */}
+        <section id="contact" aria-labelledby="contact-label" className="night">
+          <Image src={night.src} alt="" fill quality={90} sizes="100vw" className="night-photo" />
+          <div className="night-overlay" aria-hidden="true" />
+          <div className="shell">
+            <h2 id="contact-label" className="t-connect max-w-[9ch]">
+              {contact.heading}
+            </h2>
+            <p className="mt-5 max-w-[34ch] text-[19px] font-medium">{contact.body}</p>
+          </div>
+          <div className="shell photo-btns">
+            {connectLinks.map((l) => (
+              <PhotoButton key={l.href} href={l.href} filled={l.icon === "email"}>
+                <SocialIcon name={l.icon} size={16} />
+                {l.label}
+              </PhotoButton>
+            ))}
           </div>
         </section>
       </main>
 
-      <footer className="shell flex flex-wrap items-center justify-between gap-x-8 gap-y-2 pt-5 pb-7 text-base text-muted">
+      <footer className="foot shell flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-base">
         <p>
           © {new Date().getFullYear()} {site.name}
         </p>
-        <ExternalLink href={mountain.credit.href} className="transition-colors hover:text-fg">
-          {mountain.credit.label}
-        </ExternalLink>
         <ThemeToggle />
       </footer>
     </>
