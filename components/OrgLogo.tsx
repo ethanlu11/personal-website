@@ -6,8 +6,8 @@ export default function OrgLogo({ logo, size = 48 }: { logo: Logo; size?: number
   return (
     <div
       aria-hidden="true"
-      className="flex shrink-0 items-center justify-center overflow-hidden rounded-[14px] bg-black"
-      style={{ width: size, height: size }}
+      className="flex shrink-0 items-center justify-center overflow-hidden bg-black"
+      style={{ width: size, height: size, borderRadius: Math.round(size / 4) }}
     >
       {logo.src ? (
         <Image
@@ -15,7 +15,7 @@ export default function OrgLogo({ logo, size = 48 }: { logo: Logo; size?: number
           alt=""
           width={size}
           height={size}
-          className={logo.cover ? "h-full w-full object-contain" : "h-full w-full object-contain p-1.5"}
+          className={logo.cover ? "h-full w-full object-contain" : "h-full w-full object-contain p-1"}
         />
       ) : (
         <span className="text-sm font-bold text-muted">{logo.initials}</span>

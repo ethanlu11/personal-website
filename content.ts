@@ -168,7 +168,7 @@ export const campusInvolvement: Role[] = [
     role: "Vice President, prev. Director of Outreach & Director of Mentorship",
     dates: "Dec 2025 – Present",
     description:
-      "Now Vice President of NYU PMC. As Director of Outreach, secured 35+ speakers for weekly panels, growing attendance 103% across 14 events and club membership 32%. Before that, built the mentorship program from scratch, pairing 18 PM mentors with mentees.",
+      "Secured 35+ speakers for weekly panels, growing attendance 103% across 14 events and club membership 32%. Before that, built the mentorship program from scratch, pairing 18 PM mentors with mentees.",
   },
 ];
 

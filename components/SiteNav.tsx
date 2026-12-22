@@ -5,9 +5,9 @@ import Mark from "@/components/Mark";
 
 export type NavSection = { id: string; label: string };
 
-// The fixed top bar: logo on the left, every section on the right, ending in a
-// straight-to-PDF resume link. Over the hero photo it's white with no background;
-// past the hero it takes the page color with a line under it.
+// The fixed top nav: logo on the left, every section on the right, ending in a
+// straight-to-PDF resume link. Plain text throughout, with no bar: white over the
+// hero photo, the page's text colors past it (see .nav in globals.css).
 export default function SiteNav({
   sections,
   resume,
@@ -55,11 +55,11 @@ export default function SiteNav({
       className={`nav ${overHero ? "" : "is-solid"}`}
     >
       <a href="#top" className="-m-1 shrink-0 rounded-md p-1">
-        <Mark size={36} mono={overHero} />
+        <Mark size={36} />
         <span className="sr-only">{name}, back to top</span>
       </a>
       <nav aria-label="Sections" className="flex min-w-0 flex-1 items-center justify-end gap-5 text-base font-medium">
-        <ul className="-my-2 flex min-w-0 items-center gap-5 overflow-x-auto py-2 [scrollbar-width:none] md:gap-7">
+        <ul className="nav-links -my-2 flex min-w-0 items-center gap-5 overflow-x-auto py-2 [scrollbar-width:none] md:gap-7">
           {sections.map((s) => (
             <li key={s.id} className="shrink-0">
               <a

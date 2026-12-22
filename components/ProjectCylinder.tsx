@@ -31,42 +31,52 @@ export default function ProjectCylinder({ items }: { items: RingItem[] }) {
   // With reduced motion the cards lie flat and still, so every caption shows.
   const still = useSyncExternalStore(onMotionChange, prefersStill, () => false);
 
-  const anim = () => ring.current?.getAnimations()[0];
+  // The CSS spin, looked up once: getAnimations() makes the browser recalculate
+  // styles, so calling it every frame made scrolling stutter.
+  const spin = useRef<Animation | null>(null);
+  const anim = () => (spin.current ??= ring.current?.getAnimations()[0] ?? null);
   const duration = () => Number(anim()?.effect?.getTiming().duration) || 0;
+  const [onScreen, setOnScreen] = useState(false);
+  const shown = useRef(0);
 
-  // Read the spin's progress each frame (only while on screen) to know which card
-  // faces front. The animation itself runs in CSS.
+  // Only turn while the cylinder is on screen.
   useEffect(() => {
     const el = ring.current;
     if (!el) return;
-    let frame = 0;
-    let visible = false;
-    const tick = () => {
-      const a = el.getAnimations()[0];
-      const dur = Number(a?.effect?.getTiming().duration) || 0;
-      const time = Number(a?.currentTime) || 0;
-      if (dur) setFront(Math.round((wrap(time, dur) / dur) * n) % n);
-      frame = visible ? requestAnimationFrame(tick) : 0;
-    };
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      if (visible && !frame) frame = requestAnimationFrame(tick);
-    });
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting));
     io.observe(el);
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(frame);
-    };
-  }, [n]);
+    return () => io.disconnect();
+  }, []);
 
-  // Run or hold the spin. Reduced motion leaves it alone (CSS stops it).
+  // While on screen, check which card faces front ten times a second (the
+  // animation itself runs in CSS, off the main thread) and re-render only when
+  // it changes.
+  useEffect(() => {
+    if (!onScreen) return;
+    const check = () => {
+      const a = anim();
+      const dur = Number(a?.effect?.getTiming().duration) || 0;
+      if (!a || !dur) return;
+      const i = Math.round((wrap(Number(a.currentTime) || 0, dur) / dur) * n) % n;
+      if (i !== shown.current) {
+        shown.current = i;
+        setFront(i);
+      }
+    };
+    check();
+    const id = setInterval(check, 100);
+    return () => clearInterval(id);
+  }, [onScreen, n]);
+
+  // Run or hold the spin: held, paused, or off screen stops it. Reduced motion
+  // leaves it alone (CSS stops it).
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const a = anim();
     if (!a || tween.current) return;
-    if (paused || held) a.pause();
+    if (paused || held || !onScreen) a.pause();
     else a.play();
-  }, [paused, held]);
+  }, [paused, held, onScreen]);
 
   // Ease the cylinder to a new spot, then carry on as before.
   const ease = (pick: (from: number, slot: number, dur: number) => number) => {
@@ -86,7 +96,7 @@ export default function ProjectCylinder({ items }: { items: RingItem[] }) {
       if (t < 1) tween.current = requestAnimationFrame(run);
       else {
         tween.current = 0;
-        if (!paused && !press.current) a.play();
+        if (!paused && !press.current && onScreen) a.play();
       }
     };
     tween.current = requestAnimationFrame(run);

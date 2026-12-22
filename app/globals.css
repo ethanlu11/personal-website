@@ -248,13 +248,35 @@ html[data-theme-pref="gray"] [data-theme-option="gray"] {
   object-fit: cover;
   object-position: 50% 20%;
 }
-/* One overlay for the whole page. Its opacity (--depth) rises as you scroll, so
-   the page darkens evenly with no edges between sections. */
+/* One overlay for the whole page. Its opacity rises over the first three
+   quarters of a screen of scrolling, so the page darkens evenly with no edges
+   between sections. Where supported, a scroll-driven animation does it on the
+   compositor; elsewhere components/Scene.tsx sets the opacity. The scene is its
+   own layer, so the page scrolls over it without repainting it. */
+.scene {
+  will-change: transform;
+}
 .scene-overlay {
   position: absolute;
   inset: 0;
   background: rgb(var(--scene-tint));
-  opacity: var(--depth, 0.08);
+  opacity: 0.08;
+  will-change: opacity;
+}
+@keyframes scene-deepen {
+  from {
+    opacity: 0.08;
+  }
+  to {
+    opacity: 0.82;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .scene-overlay {
+    animation: scene-deepen ease-in-out both;
+    animation-timeline: scroll(root);
+    animation-range: 0 75vh;
+  }
 }
 @media (max-width: 700px) {
   .scene-photo {
@@ -349,8 +371,6 @@ html[data-theme-pref="gray"] [data-theme-option="gray"] {
   gap: 48px;
   color: #fff;
   scroll-margin-top: -40px;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%);
-  mask-image: linear-gradient(to bottom, transparent, #000 14%);
 }
 /* The footer sits on the bottom of the night photo, so the photo runs to the
    very end of the page. White text, as on the rest of the photo. */
@@ -375,6 +395,11 @@ html[data-theme-pref="gray"] .foot [data-theme-option="gray"] {
 }
 .night-photo {
   z-index: -2;
+  /* The photo's top edge fades into the page above. The mask is on the photo
+     only, not the whole section, so the text and buttons on it aren't masked
+     and the photo rasterizes once. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%);
+  mask-image: linear-gradient(to bottom, transparent, #000 14%);
   object-fit: cover;
   object-position: 50% 75%;
 }
@@ -383,7 +408,8 @@ html[data-theme-pref="gray"] .foot [data-theme-option="gray"] {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(to bottom, rgb(11 20 40 / 0.35), transparent 45%);
+  /* A light shade behind the heading, starting below the photo's faded top. */
+  background: linear-gradient(to bottom, transparent, rgb(11 20 40 / 0.35) 14%, transparent 45%);
 }
 
 /* Covers pop toward you on hover: the panel lifts, its shadow deepens, and the
@@ -564,8 +590,12 @@ html[data-theme-pref="gray"] .foot [data-theme-option="gray"] {
   }
 }
 
-/* Nav: bare over the hero, then a rounded bar as wide as the column. */
+/* Nav: plain text all the way down, in the same place as over the hero; no bar.
+   Over the hero it's white. Past it, it takes the page's text colors, and a
+   soft shade fades in behind it (opacity only, so it costs nothing to scroll)
+   so it stays readable over the content passing beneath. */
 .nav {
+  --mark-bar: #4cb782; /* the logo's green bars, bright enough for the photo */
   position: fixed;
   z-index: 40;
   top: 20px;
@@ -577,15 +607,36 @@ html[data-theme-pref="gray"] .foot [data-theme-option="gray"] {
   display: flex;
   align-items: center;
   gap: 24px;
-  border: 1px solid transparent;
-  border-radius: 999px;
   color: #fff;
-  transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.25s ease, border-color 0.25s ease,
-    color 0.25s ease;
+  transition: color 0.25s ease;
+}
+.nav::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: -20px;
+  width: 100vw;
+  height: 132px;
+  translate: -50% 0;
+  background: linear-gradient(to bottom, rgb(var(--scene-tint) / 0.95) 60%, rgb(var(--scene-tint) / 0));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
 }
 .nav.is-solid {
-  width: min(1082px, 100% - 48px); /* lines up with the column */
-  background: var(--surface);
-  border-color: var(--line);
+  --mark-bar: var(--accent);
   color: var(--fg);
+}
+.nav.is-solid::before {
+  opacity: 1;
+}
+/* On narrow screens the section links scroll sideways; fade the cut-off end so
+   a half-visible word doesn't show as a stray mark. */
+@media (max-width: 767px) {
+  .nav-links {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    padding-right: 20px;
+  }
 }

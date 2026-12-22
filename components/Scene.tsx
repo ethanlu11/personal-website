@@ -4,30 +4,31 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { mountain } from "@/content";
 
-// Clear over the hero so the mountain shows, deep enough for text by the time the
-// first section arrives, and a little deeper still by the end of the page.
+// Clear over the hero so the mountain shows, deep enough for text by the time
+// the first section arrives (three quarters of a screen down). Keep these in step
+// with @keyframes scene-deepen in globals.css.
 const TOP = 0.08;
-const AFTER_HERO = 0.8;
-const BOTTOM = 0.88;
+const AFTER_HERO = 0.82;
 
 // The one mountain behind the whole page, fixed to the window, with one overlay
 // that deepens as you scroll. Styles: .scene* in globals.css.
+// Browsers with scroll-driven animations do the deepening in CSS, off the main
+// thread, so scrolling stays smooth. This script only runs in the others.
 export default function Scene() {
   const overlay = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (CSS.supports("animation-timeline: scroll()")) return;
     let frame = 0;
+    let last = -1;
     const update = () => {
       frame = 0;
-      const y = window.scrollY;
-      const vh = window.innerHeight;
-      const rest = Math.max(1, document.documentElement.scrollHeight - vh - vh * 0.75);
-      // Eased over the first three quarters of a screen, then a slow rise over the rest.
-      const reach = vh * 0.75;
-      const t = Math.min(1, y / reach);
-      const first = TOP + (AFTER_HERO - TOP) * t * t * (3 - 2 * t);
-      const depth = y <= reach ? first : AFTER_HERO + (BOTTOM - AFTER_HERO) * Math.min(1, (y - reach) / rest);
-      overlay.current?.style.setProperty("--depth", depth.toFixed(3));
+      const reach = window.innerHeight * 0.75;
+      const t = Math.min(1, window.scrollY / reach);
+      const depth = Math.round((TOP + (AFTER_HERO - TOP) * t * t * (3 - 2 * t)) * 100) / 100;
+      if (depth === last) return; // past the hero nothing changes
+      last = depth;
+      if (overlay.current) overlay.current.style.opacity = String(depth);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -44,7 +45,7 @@ export default function Scene() {
 
   return (
     <div className="scene">
-      <Image src={mountain.src} alt={mountain.alt} fill quality={90} sizes="100vw" preload className="scene-photo" />
+      <Image src={mountain.src} alt={mountain.alt} fill quality={80} sizes="100vw" preload className="scene-photo" />
       <div ref={overlay} className="scene-overlay" aria-hidden="true" />
     </div>
   );

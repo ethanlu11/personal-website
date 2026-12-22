@@ -56,17 +56,17 @@ function RoleList({ roles }: { roles: Role[] }) {
           return (
             <li
               key={`${r.org}-${r.role}`}
-              className="grid grid-cols-[56px_minmax(0,1fr)] gap-x-5 gap-y-1 border-b border-line py-7 min-[701px]:grid-cols-[170px_56px_minmax(0,1fr)] min-[701px]:gap-x-6"
+              className="grid grid-cols-[44px_minmax(0,1fr)] gap-x-4 gap-y-1 border-b border-line py-5 min-[701px]:grid-cols-[150px_44px_minmax(0,1fr)] min-[701px]:gap-x-5"
             >
-              <p className="col-start-2 row-start-1 text-base text-muted min-[701px]:col-start-1">{r.dates}</p>
+              <p className="col-start-2 row-start-1 text-sm text-muted min-[701px]:col-start-1 min-[701px]:pt-0.5">{r.dates}</p>
               <div className="col-start-1 row-span-2 row-start-1 min-[701px]:col-start-2 min-[701px]:row-span-1">
-                <OrgLogo logo={r.logo} size={56} />
+                <OrgLogo logo={r.logo} size={44} />
               </div>
               <div className="col-start-2 row-start-2 min-w-0 min-[701px]:col-start-3 min-[701px]:row-start-1">
-                <h3 className="t-company">{r.org}</h3>
-                <p className="mt-1 text-base font-medium">{role}</p>
-                {prev && <p className="text-base text-muted">Prev. {prev}</p>}
-                <p className="mt-3 max-w-[70ch] text-muted">{r.description}</p>
+                <h3 className="text-[18px] leading-tight font-bold">{r.org}</h3>
+                <p className="mt-1 text-[15px] font-medium">{role}</p>
+                {prev && <p className="text-sm text-muted">Prev. {prev}</p>}
+                <p className="mt-2 max-w-[72ch] text-base leading-relaxed text-muted">{r.description}</p>
               </div>
             </li>
           );
@@ -273,7 +273,7 @@ export default function Home() {
 
         {/* The summit at night: the same mountain under the stars, closing the climb. */}
         <section id="contact" aria-labelledby="contact-label" className="night">
-          <Image src={night.src} alt="" fill quality={90} sizes="100vw" className="night-photo" />
+          <Image src={night.src} alt="" fill quality={80} sizes="100vw" className="night-photo" />
           <div className="night-overlay" aria-hidden="true" />
           <div className="shell">
             <h2 id="contact-label" className="t-connect max-w-[9ch]">
