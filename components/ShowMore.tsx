@@ -14,12 +14,12 @@ export default function ShowMore({ initial, children }: { initial: number; child
     <>
       {open ? items : items.slice(0, initial)}
       {hidden > 0 && (
-        <li className="list-none">
+        <li className="list-none pt-8">
           <button
             type="button"
             aria-expanded={open}
             onClick={() => setOpen((o) => !o)}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line px-4 py-2 font-mono text-xs font-bold tracking-normal uppercase transition-colors hover:border-fg"
+            className="inline-flex cursor-pointer items-center gap-2 rounded border border-line px-4 py-2.5 text-base font-medium transition-colors hover:border-fg"
           >
             {open ? "Show less" : `Show more (${hidden})`}
             <svg

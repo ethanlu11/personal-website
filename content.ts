@@ -32,20 +32,19 @@ export const site = {
     : "http://localhost:3000",
 };
 
-export const hero = {
-  // Portraits beside the globe, in /public/photos, shown as airplane windows.
-  // `position` picks the crop and `zoom` (optional) moves in on that spot, for
-  // shots taken from farther back.
-  photos: [
-    { src: "/photos/ethan-park.jpg", alt: "Ethan Lu in a navy polo under the trees in a park", position: "50% 12%" },
-    { src: "/photos/ethan-suit.jpg", alt: "Ethan Lu in a black suit by floor-to-ceiling windows", position: "50% 42%", zoom: 1.3 },
-  ],
+// The Matterhorn photo in the hero and the Connect section (credit in the footer).
+export const mountain = {
+  src: "/photos/matterhorn.jpg",
+  alt: "The Matterhorn at sunrise with its summit lit orange",
+  line: "I grew up in Cebu, and now I'm building products in New York City.",
+  credit: { label: "Photo by Nicolai Krämer on Unsplash", href: "https://unsplash.com/photos/reZbvcVASPI" },
 };
 
-// Pins on the hero globe. Latitude north and longitude east are positive.
-export const globePins: { label: string; lat: number; lon: number }[] = [
-  { label: "Cebu", lat: 10.3157, lon: 123.8854 },
-  { label: "New York", lat: 40.7128, lon: -74.006 },
+// The two portraits beside the About text, in /public/photos. `position` picks the
+// crop and `zoom` (optional) moves in on that spot, for shots taken from farther back.
+export const portraits = [
+  { src: "/photos/ethan-park.jpg", alt: "Ethan Lu in a navy polo under the trees in a park", position: "50% 12%" },
+  { src: "/photos/ethan-suit.jpg", alt: "Ethan Lu in a black suit by floor-to-ceiling windows", position: "50% 42%", zoom: 1.3 },
 ];
 
 export const about = [
@@ -166,15 +165,12 @@ export const campusInvolvement: Role[] = [
   },
 ];
 
-// Projects show as boarding passes (components/BoardingPass.tsx). `code` is the
-// project's three-letter "airport code" on the pass; `tail` is its logo, white on
-// transparent, painted on the plane's tail (in /public/logos); `role` and `year` are
-// optional ticket fields; `kind` is the ticket class. Each description is a list
-// of paragraphs.
+// Projects show with a screenshot of the site (`shot`, in /public/shots, 1276px
+// wide; replace it when the project changes). `role` and `year` are optional.
+// Each description is a list of paragraphs.
 export type Project = {
   title: string;
-  code: string;
-  tail: string;
+  shot: string;
   description: string[];
   href: string;
   kind: string;
@@ -185,8 +181,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     title: "Be1Space",
-    code: "BE1",
-    tail: "/logos/be1space.png",
+    shot: "/shots/be1space.jpg",
     description: [
       "Find your perfect space. A study space finder for students that surfaces cafes, libraries, coworking spots, and lounges near NYU.",
       "Filter by WiFi, quiet, price, NYU discounts, and whether laptops are OK.",
@@ -198,8 +193,7 @@ export const projects: Project[] = [
   },
   {
     title: "LedgerLine",
-    code: "LDG",
-    tail: "/logos/ledgerline.png",
+    shot: "/shots/ledgerline.jpg",
     description: [
       "Company spend by team, by person, by subscription. Tracks spend per employee and flags departed employees who are still being billed, with what each one costs every month and the total wasted so far.",
       "A review queue handles unassigned charges on shared cards, with a best guess at who owns each one.",
@@ -209,7 +203,7 @@ export const projects: Project[] = [
   },
 ];
 
-// The Connect row, shown as icons in this order. Icons available: x, github,
+// The Connect buttons (Email first) and the About links. Icons available: x, github,
 // linkedin, medium, substack, resume, email (see components/SocialIcon.tsx).
 // Email links open in place; everything else opens in a new tab.
 export const contact: {

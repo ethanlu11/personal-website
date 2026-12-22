@@ -1,13 +1,13 @@
 import Image from "next/image";
 import type { Logo } from "@/content";
 
-// A small square org logo, LinkedIn-style. Decorative: the org name sits right next to it.
+// A small square org logo on black, never cropped. Decorative: the org name sits right next to it.
 export default function OrgLogo({ logo, size = 48 }: { logo: Logo; size?: number }) {
   return (
     <div
       aria-hidden="true"
-      className="flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-surface"
-      style={{ width: size, height: size, background: logo.bg }}
+      className="flex shrink-0 items-center justify-center overflow-hidden rounded-[6px] bg-black"
+      style={{ width: size, height: size }}
     >
       {logo.src ? (
         <Image
@@ -15,10 +15,10 @@ export default function OrgLogo({ logo, size = 48 }: { logo: Logo; size?: number
           alt=""
           width={size}
           height={size}
-          className={logo.cover ? "h-full w-full object-cover" : "h-full w-full object-contain p-1.5"}
+          className={logo.cover ? "h-full w-full object-contain" : "h-full w-full object-contain p-1.5"}
         />
       ) : (
-        <span className="font-mono text-sm font-bold tracking-[-0.04em] text-muted">{logo.initials}</span>
+        <span className="text-sm font-bold text-muted">{logo.initials}</span>
       )}
     </div>
   );

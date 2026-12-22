@@ -2,15 +2,16 @@
 
 My personal site: **[ethanlu.vercel.app](https://ethanlu.vercel.app)**
 
-I'm a junior at NYU studying Business Technology Management, from Cebu, Philippines, and building in New York. The site is themed around that trip: a globe with a plane flying Cebu ↔ New York, portraits seen through airplane windows, and projects shown as boarding passes.
+I'm a junior at NYU studying Business Technology Management, from Cebu, Philippines, and building in New York. Scrolling down the page climbs the Matterhorn: each section is a stop on the Hörnli ridge route with its altitude, from Zermatt (1,620 m) to the summit (4,478 m).
 
 ## Highlights
 
-- **Interactive globe**: drawn on a canvas with no libraries. A plane flies the loop over Europe and the Pacific, the globe pauses on each landing, and you can drag it, hold to speed it up, or pick a speed.
-- **Boarding-pass projects**: each project is a ticket with a route, the project's logo on the tail fin, and a tear-off stub.
-- **Pull-cord theme switch**: white and dark gray. The site always opens in white; pull the lamp cord or press <kbd>D</kbd> to switch, with a click sound.
-- **Chart-paper background**: a faint navigation grid that lights up under the cursor.
-- **Details**: the name turns blue only when the cursor is on a letter, the nav shows where you are on the page, and Experience has Professional / Campus tabs.
+- **One photo, top and bottom**: the hero shows the whole mountain at sunrise; the Connect section shows the same photo cropped in on the lit summit.
+- **Archivo throughout**: the wide, heavy cut for the name and headings, regular width for everything else.
+- **Navy and orange**, taken from the photo's sky and the light on the summit. Dark by default; switch with the footer toggle or <kbd>D</kbd>, and the choice is remembered.
+- **Details**: the nav is white over the photo and solid below it, shows where you are on the page, and Experience has Professional / Campus tabs.
+
+The design notes and approved mockups are in [`redesign/`](redesign/).
 
 ## Built with
 
@@ -18,14 +19,13 @@ I'm a junior at NYU studying Business Technology Management, from Cebu, Philippi
 
 ## Editing the content
 
-All of the site's text and links live in **[`content.ts`](content.ts)**: the hero photos, About, projects, experience, Currently, and contact links. Change that file and the page updates; the components shouldn't need touching.
+All of the site's text and links live in **[`content.ts`](content.ts)**: the Matterhorn photo, portraits, About, projects, experience, Currently, and contact links. Change that file and the page updates; the components shouldn't need touching.
 
 | To change | Edit |
 | --- | --- |
 | Words, roles, projects, links | `content.ts` |
-| Photos, logos, cover images | `public/photos`, `public/logos`, `public/covers` |
+| Photos, logos, covers, project screenshots | `public/photos`, `public/logos`, `public/covers`, `public/shots` |
 | Resume | replace `public/resume.pdf` |
-| Globe pins | `globePins` in `content.ts` |
 | Colors and fonts | the tokens at the top of `app/globals.css` |
 
 ## Project structure
@@ -34,21 +34,14 @@ All of the site's text and links live in **[`content.ts`](content.ts)**: the her
 app/
   page.tsx               the page: hero, sections, and footer
   layout.tsx             fonts and metadata
-  globals.css            color tokens and the hand-built visual pieces
+  globals.css            color tokens, type roles, hero and Connect layout
   opengraph-image.tsx    the link-preview image
   icon.svg               favicon
 components/
-  InteractiveGlobe.tsx   the canvas globe and flight
-  HeroPhoto.tsx          portraits as airplane windows
-  BoardingPass.tsx       project tickets
-  ThemeCord.tsx          the pull cord
-  ThemeToggle.tsx        footer White / Gray switch and the D shortcut
-  SiteNav.tsx            top bar with section links and breadcrumb
-  ChartBackground.tsx    the grid background
-  FitName.tsx            the edge-to-edge name
-  Tabs.tsx, OrgLogo.tsx, SocialIcon.tsx, Mark.tsx, ExternalLink.tsx
+  ThemeToggle.tsx        footer Light / Dark switch and the D shortcut
+  SiteNav.tsx            top bar with section links, white over the hero
+  Tabs.tsx, ShowMore.tsx, OrgLogo.tsx, SocialIcon.tsx, Mark.tsx, ExternalLink.tsx
 lib/
-  geo.ts                 simplified country outlines (Natural Earth)
   theme.ts, theme-client.ts   theme preference and switching
   click.ts               the synthesized switch click
 content.ts               all site copy and links
@@ -76,4 +69,4 @@ vercel deploy --prod
 
 ## Credits
 
-Country outlines are from [Natural Earth](https://www.naturalearthdata.com) (public domain). The pull cord and theme switch were inspired by [newa.sh](https://www.newa.sh).
+Matterhorn photo by [Nicolai Krämer on Unsplash](https://unsplash.com/photos/reZbvcVASPI).

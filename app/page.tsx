@@ -4,36 +4,37 @@ import {
   contact,
   currently,
   experience,
-  globePins,
-  hero,
+  mountain,
+  portraits,
   projects,
   site,
   type Role,
 } from "@/content";
 import Image from "next/image";
-import BoardingPass from "@/components/BoardingPass";
-import ChartBackground from "@/components/ChartBackground";
 import ExternalLink, { Arrow } from "@/components/ExternalLink";
-import Mark from "@/components/Mark";
 import OrgLogo from "@/components/OrgLogo";
 import SocialIcon from "@/components/SocialIcon";
-import FitName from "@/components/FitName";
-import HeroPhoto from "@/components/HeroPhoto";
-import InteractiveGlobe from "@/components/InteractiveGlobe";
-import ThemeCord from "@/components/ThemeCord";
 import SiteNav from "@/components/SiteNav";
 import ShowMore from "@/components/ShowMore";
 import Tabs from "@/components/Tabs";
 import ThemeToggle from "@/components/ThemeToggle";
 
+// Scrolling down climbs the Matterhorn's Hörnli ridge: each section names a stop
+// on the route and its altitude, ending at the summit in Connect.
+const altitude = {
+  about: "Zermatt, 1,620 m",
+  projects: "Schwarzsee, 2,583 m",
+  experience: "Hörnli Hut, 3,260 m",
+  currently: "Solvay Hut, 4,003 m",
+  contact: "Summit, 4,478 m",
+};
+
 function Section({
   id,
-  index,
   label,
   children,
 }: {
-  id: string;
-  index: string;
+  id: keyof typeof altitude;
   label: string;
   children: React.ReactNode;
 }) {
@@ -41,45 +42,43 @@ function Section({
     <section
       id={id}
       aria-labelledby={`${id}-label`}
-      className="grid scroll-mt-16 gap-6 border-t border-line py-14 md:grid-cols-[180px_1fr] md:gap-10 md:py-20 lg:grid-cols-[240px_1fr]"
+      className="grid scroll-mt-16 gap-x-10 gap-y-8 border-t border-line px-[4%] py-[84px] min-[801px]:grid-cols-[270px_minmax(0,1fr)]"
     >
-      <h2
-        id={`${id}-label`}
-        className="font-mono text-sm font-bold uppercase tracking-normal text-accent md:pt-1 md:text-base"
-      >
-        <span aria-hidden="true">{index} / </span>
-        {label}
-      </h2>
+      <div>
+        <h2 id={`${id}-label`} className="t-section">
+          {label}
+        </h2>
+        <p className="mt-1 text-base font-semibold text-accent">{altitude[id]}</p>
+      </div>
       <div className="min-w-0">{children}</div>
     </section>
   );
 }
 
-// Dates on the left, then the logo, then the org in blue over the role, with a
-// short description below. A ", prev. X" role adds a quieter "Prev. X" line for the earlier role.
-// Only the first three roles show at first; "Show more" reveals the rest.
+// Dates, then the logo, then the org over the role, with a short description below.
+// On phones the date sits above the org. A ", prev. X" role adds a quieter
+// "Prev. X" line for the earlier role. Only the first three roles show at first;
+// "Show more" reveals the rest.
 function RoleList({ roles }: { roles: Role[] }) {
   return (
-    <ol className="space-y-8 md:space-y-9">
+    <ol>
       <ShowMore initial={3}>
         {roles.map((r) => {
           const [role, prev] = r.role.split(", prev. ");
           return (
             <li
               key={`${r.org}-${r.role}`}
-              className="grid grid-cols-[48px_1fr] gap-x-4 gap-y-2 md:grid-cols-[130px_52px_1fr] md:gap-x-6"
+              className="grid grid-cols-[56px_minmax(0,1fr)] gap-x-5 gap-y-1 border-b border-line py-7 min-[701px]:grid-cols-[170px_56px_minmax(0,1fr)] min-[701px]:gap-x-6"
             >
-              <p className="col-span-2 text-sm text-muted md:col-span-1 md:pt-0.5 md:text-base md:tracking-[-0.02em]">
-                {r.dates}
-              </p>
-              <OrgLogo logo={r.logo} size={52} />
-              <div className="min-w-0">
-                <h3 className="text-lg leading-tight font-medium tracking-[-0.03em] text-accent md:text-[1.375rem]">
-                  {r.org}
-                </h3>
-                <p className="mt-0.5 leading-snug md:text-[1.0625rem]">{role}</p>
-                {prev && <p className="text-sm text-muted">Prev. {prev}</p>}
-                <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted">{r.description}</p>
+              <p className="col-start-2 row-start-1 text-base text-muted min-[701px]:col-start-1">{r.dates}</p>
+              <div className="col-start-1 row-span-2 row-start-1 min-[701px]:col-start-2 min-[701px]:row-span-1">
+                <OrgLogo logo={r.logo} size={56} />
+              </div>
+              <div className="col-start-2 row-start-2 min-w-0 min-[701px]:col-start-3 min-[701px]:row-start-1">
+                <h3 className="t-company">{r.org}</h3>
+                <p className="mt-1 text-base font-medium">{role}</p>
+                {prev && <p className="text-base text-muted">Prev. {prev}</p>}
+                <p className="mt-3 max-w-[70ch] text-muted">{r.description}</p>
               </div>
             </li>
           );
@@ -95,7 +94,7 @@ function IconLink({
   link,
   size,
   showLabel = false,
-  labelClassName = "text-lg font-medium",
+  labelClassName = "font-medium",
 }: {
   link: (typeof contact.links)[number];
   size?: number;
@@ -116,6 +115,20 @@ function IconLink({
   return link.href.startsWith("mailto:") ? <a {...props}>{body}</a> : <ExternalLink {...props}>{body}</ExternalLink>;
 }
 
+// A white button over the photos. Email and on-page links open in place; the rest in a new tab.
+function PhotoButton({ href, filled, children }: { href: string; filled?: boolean; children: React.ReactNode }) {
+  const className = `photo-btn ${filled ? "photo-btn-fill" : ""}`;
+  return href.startsWith("mailto:") || href.startsWith("#") ? (
+    <a href={href} className={className}>
+      {children}
+    </a>
+  ) : (
+    <ExternalLink href={href} className={className}>
+      {children}
+    </ExternalLink>
+  );
+}
+
 // Every section, in page order: feeds the top nav.
 const sections = [
   { id: "about", label: "About" },
@@ -129,124 +142,159 @@ const sections = [
 const findMe = contact.links.filter((l) => l.icon !== "resume" && l.icon !== "email");
 const email = contact.links.find((l) => l.icon === "email");
 const resume = contact.links.find((l) => l.icon === "resume");
+const resumeHref = resume?.href ?? "/resume.pdf";
+// The Connect buttons, Email first.
+const connectLinks = [...contact.links].sort((a, b) => Number(b.icon === "email") - Number(a.icon === "email"));
 
 export default function Home() {
   return (
-    <div className="mx-auto max-w-[1200px] px-4 sm:px-8">
-      <ChartBackground />
-      {/* The cord hangs from the top of the window and stays there as you scroll, so
-          it can be pulled from anywhere on the page. Its anchor spans the whole
-          window so the cord hangs near the right edge rather than the content's. */}
-      <div className="fixed inset-x-0 top-0 z-50 h-0">
-        <ThemeCord />
-      </div>
-      {/* Sticky, with a frosted background bled to the window edges so the chart
-          behind the page fades under it. Right padding keeps the links clear of
-          the cord. */}
-      <header className="sticky top-0 z-40 flex h-16 items-center gap-6 pr-14 before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:bg-bg/75 before:backdrop-blur-md sm:pr-20 min-[84rem]:pr-0">
-        <a href="#top" className="-m-1 shrink-0 rounded-md p-1 text-fg">
-          <Mark size={40} />
-          <span className="sr-only">{site.name}, back to top</span>
-        </a>
-        <SiteNav sections={sections} resume={resume?.href ?? "/resume.pdf"} />
-      </header>
+    <>
+      <SiteNav sections={sections} resume={resumeHref} name={site.name} />
 
       <main id="top">
-        <div className="pt-16 pb-14 md:pt-0 md:pb-20">
-          <div className="fit-name-wrap">
-            <FitName as="h1" text={site.name} />
-          </div>
-          {/* Portraits on the left, the globe on the right, centered on each other.
-              The second photo sits lower so the two read as a pair. */}
-          <div className="mt-10 grid items-center gap-10 md:mt-3 md:grid-cols-[auto_minmax(0,1fr)] md:gap-8">
-            <div className="flex items-start gap-3 md:translate-x-12 md:-translate-y-6 md:gap-5">
-              {/* Each portrait is the view out of an airplane window (components/HeroPhoto.tsx). */}
-              {hero.photos.map((photo, i) => (
-                <div
-                  key={photo.src}
-                  className={`w-[min(44vw,260px)] md:w-[clamp(170px,19vw,240px)] ${i === 1 ? "mt-10 md:mt-16" : ""}`}
-                >
-                  <HeroPhoto photo={photo} index={i} />
-                </div>
-              ))}
+        <div id="hero" className="hero">
+          <Image
+            src={mountain.src}
+            alt={mountain.alt}
+            fill
+            quality={90}
+            sizes="100vw"
+            preload
+            className="hero-photo"
+          />
+          <div className="hero-overlay" aria-hidden="true" />
+          <h1 className="hero-name t-name">
+            <span className="block">Ethan</span> <span className="block">Lu</span>
+          </h1>
+          <div className="hero-bottom">
+            <p className="hero-line">{mountain.line}</p>
+            <div className="photo-btns">
+              <PhotoButton href="#projects" filled>
+                See projects
+              </PhotoButton>
+              <PhotoButton href={resumeHref}>Resume</PhotoButton>
             </div>
-            <InteractiveGlobe
-              pins={globePins}
-              className="hero-globe order-first mx-auto w-[min(100%,440px)] md:order-none md:mr-0 md:max-w-full md:justify-self-end"
-            />
           </div>
         </div>
 
-        <Section id="about" index="01" label="About">
-          <div className="max-w-3xl space-y-6 text-lg leading-[1.45] md:text-[1.375rem]">
-            {about.map((p) => (
-              <p key={p.slice(0, 24)}>{p}</p>
-            ))}
-            {/* Places to find me: profile icons, then the email address spelled out. */}
-            <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <span>Find me on</span>
-              {findMe.map((l) => (
-                <IconLink key={l.href} link={l} size={22} />
+        <Section id="about" label="About">
+          <div className="grid gap-14 min-[1001px]:grid-cols-[minmax(0,1fr)_440px]">
+            <div className="space-y-6">
+              {about.map((p, i) => (
+                <p key={p.slice(0, 24)} className={i === 0 ? "text-[23px] leading-[1.45]" : "text-muted"}>
+                  {p}
+                </p>
               ))}
-              {email && (
-                <span>
-                  or email{" "}
-                  <a
-                    href={email.href}
-                    className="underline decoration-line decoration-1 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
-                  >
-                    {email.href.replace("mailto:", "")}
-                  </a>
-                </span>
-              )}
-            </p>
-            {resume && (
+              {/* Places to find me: profile icons, then the email address spelled out. */}
               <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                <span>Feel free to take a look at my</span>
-                <IconLink link={resume} size={22} showLabel labelClassName="font-medium" />
+                <span>Find me on</span>
+                {findMe.map((l) => (
+                  <IconLink key={l.href} link={l} size={22} />
+                ))}
+                {email && (
+                  <span>
+                    or email{" "}
+                    <a
+                      href={email.href}
+                      className="underline decoration-line decoration-1 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+                    >
+                      {email.href.replace("mailto:", "")}
+                    </a>
+                  </span>
+                )}
               </p>
-            )}
+              {resume && (
+                <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                  <span>Feel free to take a look at my</span>
+                  <IconLink link={resume} size={22} showLabel />
+                </p>
+              )}
+            </div>
+            <div className="grid max-w-[440px] grid-cols-2 gap-3 self-start">
+              {portraits.map((photo) => (
+                <div key={photo.src} className="relative aspect-[4/5] overflow-hidden rounded">
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    fill
+                    sizes="(min-width: 1001px) 220px, 46vw"
+                    className="object-cover"
+                    style={{
+                      objectPosition: photo.position,
+                      transform: photo.zoom ? `scale(${photo.zoom})` : undefined,
+                      transformOrigin: photo.position,
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
           </div>
         </Section>
 
-        <Section id="projects" index="02" label="Projects">
-          <ul className="space-y-5">
-            {projects.map((p, i) => (
+        <Section id="projects" label="Projects">
+          <ul className="grid gap-12 min-[801px]:grid-cols-2">
+            {projects.map((p) => (
               <li key={p.href}>
-                <BoardingPass project={p} index={i} />
+                <ExternalLink
+                  href={p.href}
+                  aria-label={`${p.title} site`}
+                  className="relative block aspect-[16/10] overflow-hidden rounded border border-line"
+                >
+                  <Image
+                    src={p.shot}
+                    alt={`Screenshot of ${p.title}`}
+                    fill
+                    sizes="(min-width: 801px) 44vw, 92vw"
+                    className="object-cover object-top"
+                  />
+                </ExternalLink>
+                <h3 className="t-project mt-6">{p.title}</h3>
+                {(p.role || p.year) && (
+                  <p className="mt-3 text-base font-medium">{[p.role, p.year].filter(Boolean).join(", ")}</p>
+                )}
+                <div className="mt-3 space-y-3 text-muted">
+                  {p.description.map((d) => (
+                    <p key={d.slice(0, 24)}>{d}</p>
+                  ))}
+                </div>
+                <ExternalLink
+                  href={p.href}
+                  aria-label={`Visit the ${p.title} site`}
+                  className="mt-4 inline-flex items-center gap-1 text-base font-medium text-accent hover:underline hover:underline-offset-4"
+                >
+                  Visit site
+                  <Arrow />
+                </ExternalLink>
               </li>
             ))}
           </ul>
         </Section>
 
-        <Section id="experience" index="03" label="Experience">
+        <Section id="experience" label="Experience">
           <Tabs
             tabs={[
               { label: "Professional", content: <RoleList roles={experience} /> },
-              { label: "Campus Involvement", content: <RoleList roles={campusInvolvement} /> },
+              { label: "Campus involvement", content: <RoleList roles={campusInvolvement} /> },
             ]}
           />
         </Section>
 
-        <Section id="currently" index="04" label="Currently">
-          <ul className="grid gap-10 sm:grid-cols-2">
+        <Section id="currently" label="Currently">
+          <ul className="grid gap-12 min-[801px]:grid-cols-2">
             {currently.map((item) => (
               <li key={item.org}>
-                {/* The cover links to the first link (Instagram for GAS, the site for
-                    NYSW) and pops forward on hover: the panel lifts and the logo
-                    scales up a little more than the panel (.cover-pop in globals.css). */}
                 <ExternalLink
                   href={item.links[0].href}
                   aria-label={`${item.org} on ${item.links[0].label}`}
-                  className="cover-pop relative flex aspect-[16/9] items-center justify-center overflow-hidden rounded-lg"
+                  className="relative flex h-[270px] items-center justify-center overflow-hidden rounded"
                   style={{ background: item.cover.bg }}
                 >
                   <Image
                     src={item.cover.src}
                     alt={item.cover.logo ? "" : `${item.org} logo`}
                     fill
-                    sizes="(min-width: 640px) 40vw, 100vw"
-                    className="cover-pop-art object-cover"
+                    sizes="(min-width: 801px) 44vw, 92vw"
+                    className="object-cover"
                   />
                   {item.cover.logo && (
                     <Image
@@ -254,20 +302,20 @@ export default function Home() {
                       alt={`${item.org} logo`}
                       width={480}
                       height={84}
-                      className="cover-pop-art relative w-1/2 object-contain"
+                      className="relative w-1/2 object-contain"
                     />
                   )}
                 </ExternalLink>
-                <h3 className="mt-5 text-2xl font-medium tracking-[-0.03em]">{item.org}</h3>
-                <p className="mt-1 text-lg text-muted">{item.role}</p>
-                <p className="mt-2 leading-relaxed text-muted">{item.description}</p>
+                <h3 className="t-company mt-5">{item.org}</h3>
+                <p className="mt-1 text-base font-medium">{item.role}</p>
+                <p className="mt-2 text-muted">{item.description}</p>
                 <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
                   {item.links.map((l) => (
                     <li key={l.href}>
                       <ExternalLink
                         href={l.href}
                         aria-label={`${item.org} on ${l.label} (opens in a new tab)`}
-                        className="inline-flex items-center gap-1 text-sm font-medium underline decoration-line decoration-1 underline-offset-4 transition-colors hover:decoration-fg"
+                        className="inline-flex items-center gap-1 text-base font-medium text-accent hover:underline hover:underline-offset-4"
                       >
                         {l.label}
                         <Arrow />
@@ -280,37 +328,38 @@ export default function Home() {
           </ul>
         </Section>
 
-        <Section id="contact" index="05" label="Connect">
-          <h3 className="max-w-2xl text-3xl font-medium leading-[1.05] tracking-[-0.04em] md:text-5xl">
-            {contact.heading}
-          </h3>
-          <p className="mt-4 text-muted">{contact.body}</p>
-          <ul className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
-            {contact.links.map((l) => (
-              <li key={l.href}>
-                <IconLink link={l} showLabel={l.icon === "resume"} />
-              </li>
-            ))}
-          </ul>
-        </Section>
+        {/* The same photo as the hero, cropped closer on the lit summit. */}
+        <section id="contact" aria-labelledby="contact-label" className="connect scroll-mt-16">
+          <Image src={mountain.src} alt="" fill quality={90} sizes="155vw" className="connect-photo" />
+          <div className="connect-overlay" aria-hidden="true" />
+          <div className="connect-body">
+            <div className="connect-text">
+              <p className="text-base font-semibold">{altitude.contact}</p>
+              <h2 id="contact-label" className="t-connect mt-3 max-w-[9ch]">
+                {contact.heading}
+              </h2>
+              <p className="mt-5 max-w-[34ch] text-[19px] font-medium">{contact.body}</p>
+            </div>
+            <div className="connect-btns photo-btns">
+              {connectLinks.map((l) => (
+                <PhotoButton key={l.href} href={l.href} filled={l.icon === "email"}>
+                  {l.label}
+                </PhotoButton>
+              ))}
+            </div>
+          </div>
+        </section>
       </main>
 
-      <footer className="border-t border-line pt-8 pb-6">
-        <div className="flex flex-col gap-4 font-mono text-xs uppercase tracking-normal text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex items-center gap-2">
-            <Mark size={16} className="text-fg" />© {new Date().getFullYear()} {site.name}
-          </p>
-          <div className="flex items-center gap-4">
-            <p className="hidden sm:block">
-              Pull the cord or press <kbd className="font-bold text-fg">D</kbd>
-            </p>
-            <ThemeToggle />
-          </div>
-        </div>
-        <div className="fit-name-wrap mt-16 md:mt-24" aria-hidden="true">
-          <FitName text={site.name} />
-        </div>
+      <footer className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-line px-[4%] py-6 text-base text-muted">
+        <p>
+          © {new Date().getFullYear()} {site.name}
+        </p>
+        <ExternalLink href={mountain.credit.href} className="transition-colors hover:text-fg">
+          {mountain.credit.label}
+        </ExternalLink>
+        <ThemeToggle />
       </footer>
-    </div>
+    </>
   );
 }
