@@ -4,7 +4,7 @@
 
 My portfolio. I'm a junior at NYU studying Business Technology Management, from Cebu, Philippines, and building products in New York City. The site covers who I am, my projects, my experience, what I'm working on now, and how to reach me.
 
-The design is built around the Matterhorn: a sunrise photo of the mountain stays behind the page as you scroll, and the site closes on the same mountain at night. Projects turn on a 3D carousel you can drag, and the site has a light and a dark theme (it opens dark; pull the light switch by the logo, use the footer, or press <kbd>D</kbd>).
+The design is built around the Matterhorn, my dream mountain to climb. A sunrise photo of the mountain stays behind the page as you scroll, and the site closes on the same mountain at night. Projects turn on a 3D carousel that spins on its own and that you can drag, and the site has a light and a dark theme (it opens dark; pull the light switch by the logo, use the footer, or press <kbd>D</kbd>).
 
 ## Built with
 

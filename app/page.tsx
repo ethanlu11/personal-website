@@ -213,7 +213,7 @@ export default function Home() {
           />
         </Section>
 
-        <Section id="currently" label="Currently">
+        <Section id="currently" label="Currently working on">
           <ul className="grid gap-x-6 gap-y-10 min-[801px]:grid-cols-2">
             {currently.map((item) => (
               <li key={item.org}>

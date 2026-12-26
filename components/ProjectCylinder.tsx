@@ -1,224 +1,336 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import ExternalLink, { Arrow } from "@/components/ExternalLink";
+import Mark from "@/components/Mark";
 import type { RingItem } from "@/content";
 
-const TAP = 300; // ms: a press shorter than this (without dragging) is a tap
 const DRAG = 6; // px: moving further than this turns a press into a drag
-const SWIPE = 40; // px: a drag this long always brings in the next card that way
-const TURN_MS = 700; // ms: how long settling on a card or picking a project takes
+const SLOTS_MIN = 6; // the ring always holds at least this many cards
+const TICKS = 21; // tick marks on the dial
+const TICKS_PER_CARD = 3; // how far the dial's ticks move for one card
+const CARD_SECONDS = 3.5; // when turning on its own: seconds per card
+const RESUME_MS = 1500; // after you turn it, it waits this long before turning on its own again
 
-// Projects: hero cards standing on a cylinder in the middle that turns slowly
-// and steadily on its own (after newa.sh), and below it the description and
-// link of whichever project is at the front.
-// - Drag the cylinder sideways to turn it by hand; on letting go it settles on
-//   a card (a swipe always brings in the next one that way) and carries on.
-// - Press and hold to stop it while held; tap to pause or restart it.
-// Speed is --loop in globals.css (.cyl). With reduced motion the cards lie flat.
+// Projects: a ring of project pictures stood in a circle (after hfyj-art.com),
+// with the name, a line about it and the link of the one in front shown below.
+// The pictures on the far side show their backs, dark, with the EL mark. It
+// turns slowly on its own while on screen, and you can turn it yourself:
+// - drag the ring (or the dial under it) sideways, or swipe sideways on a trackpad;
+// - click a card at the side to bring it to the front;
+// - with the ring focused, the left and right arrow keys.
+// On letting go it settles on the nearest card, carrying a quick flick on by a
+// card or two, then carries on turning by itself a moment later. Hovering a
+// card makes it pop out, as in Currently. With reduced motion it only turns
+// when you turn it.
+// With few projects, they repeat around the ring so it never looks bare.
 export default function ProjectCylinder({ items }: { items: RingItem[] }) {
   const n = items.length;
+  const slots = n >= SLOTS_MIN ? n : Math.ceil(SLOTS_MIN / n) * n;
   const ring = useRef<HTMLDivElement>(null);
-  const tween = useRef(0);
-  // The current press: where and when it started, the spin's time then, and
-  // whether it has become a drag.
-  const press = useRef<{ x: number; at: number; time: number; drag: boolean; dx: number } | null>(null);
-  const [front, setFront] = useState(0);
-  const [paused, setPaused] = useState(false); // a tap
-  const [held, setHeld] = useState(false); // pressed and held, or dragging
-  const [dragging, setDragging] = useState(false);
-  // With reduced motion the cards lie flat and still, so every caption shows.
-  const still = useSyncExternalStore(onMotionChange, prefersStill, () => false);
+  const ticks = useRef<HTMLDivElement>(null);
+  const [front, setFront] = useState(0); // slot at the front
 
-  // The CSS spin, looked up once: getAnimations() makes the browser recalculate
-  // styles, so calling it every frame made scrolling stutter.
-  const spin = useRef<Animation | null>(null);
-  const anim = () => (spin.current ??= ring.current?.getAnimations()[0] ?? null);
-  const duration = () => Number(anim()?.effect?.getTiming().duration) || 0;
-  const [onScreen, setOnScreen] = useState(false);
-  const shown = useRef(0);
+  // Motion state, outside React so turning never re-renders more than the
+  // front card changing does.
+  const m = useRef({
+    angle: 0, // in cards; 1 = one card along
+    target: 0,
+    vel: 0, // cards per second
+    raf: 0,
+    last: 0,
+    shown: 0,
+    still: false,
+    settling: false, // springing to a card you picked
+    resumeAt: 0, // when turning on its own may start again
+    onScreen: false,
+  });
+  const press = useRef<{
+    x: number;
+    from: number;
+    perCard: number; // px of drag per card
+    drag: boolean;
+    id: number;
+    el: HTMLElement;
+    samples: { x: number; t: number }[];
+  } | null>(null);
 
-  // Only turn while the cylinder is on screen.
   useEffect(() => {
-    const el = ring.current;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting));
-    io.observe(el);
-    return () => io.disconnect();
+    const st = m.current;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const motion = () => (st.still = mq.matches);
+    motion();
+    mq.addEventListener("change", motion);
+    draw();
+    // Turn on its own only while it's on screen.
+    const io = new IntersectionObserver(([e]) => {
+      st.onScreen = e.isIntersecting;
+      if (st.onScreen) wake();
+    });
+    if (ring.current?.parentElement) io.observe(ring.current.parentElement);
+    return () => {
+      mq.removeEventListener("change", motion);
+      io.disconnect();
+      cancelAnimationFrame(st.raf);
+    };
+    // draw only reads refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // While on screen, check which card faces front ten times a second (the
-  // animation itself runs in CSS, off the main thread) and re-render only when
-  // it changes.
-  useEffect(() => {
-    if (!onScreen) return;
-    const check = () => {
-      const a = anim();
-      const dur = Number(a?.effect?.getTiming().duration) || 0;
-      if (!a || !dur) return;
-      const i = Math.round((wrap(Number(a.currentTime) || 0, dur) / dur) * n) % n;
-      if (i !== shown.current) {
-        shown.current = i;
-        setFront(i);
-      }
-    };
-    check();
-    const id = setInterval(check, 100);
-    return () => clearInterval(id);
-  }, [onScreen, n]);
+  function draw() {
+    const st = m.current;
+    const el = ring.current;
+    if (el) {
+      // The transform itself, not a custom property, so the cards inside don't
+      // need restyling every frame.
+      el.style.transform = `translateZ(calc(var(--r) * -1)) rotateY(${((-st.angle * 360) / slots).toFixed(3)}deg)`;
+    }
+    if (ticks.current) {
+      const frac = st.angle * TICKS_PER_CARD;
+      ticks.current.style.transform = `translateX(${(-(frac - Math.round(frac)) * 8).toFixed(2)}px)`;
+    }
+    const f = ((Math.round(st.angle) % slots) + slots) % slots;
+    if (f !== st.shown) {
+      st.shown = f;
+      setFront(f);
+    }
+  }
 
-  // Run or hold the spin: held, paused, or off screen stops it. Reduced motion
-  // leaves it alone (CSS stops it).
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const a = anim();
-    if (!a || tween.current) return;
-    if (paused || held || !onScreen) a.pause();
-    else a.play();
-  }, [paused, held, onScreen]);
-
-  // Ease the cylinder to a new spot, then carry on as before.
-  const ease = (pick: (from: number, slot: number, dur: number) => number) => {
-    const a = anim();
-    const dur = duration();
-    if (!a || !dur) return;
-    cancelAnimationFrame(tween.current);
-    a.pause();
-    const from = Number(a.currentTime) || 0;
-    const to = pick(from, dur / n, dur);
-    let start = 0;
-    const run = (now: number) => {
-      start ||= now;
-      const t = Math.min(1, (now - start) / TURN_MS);
-      const eased = 1 - Math.pow(1 - t, 3);
-      a.currentTime = wrap(from + (to - from) * eased, dur);
-      if (t < 1) tween.current = requestAnimationFrame(run);
-      else {
-        tween.current = 0;
-        if (!paused && !press.current && onScreen) a.play();
+  function step(t: number) {
+    const st = m.current;
+    const dt = Math.min(0.032, st.last ? (t - st.last) / 1000 : 0.016);
+    st.last = t;
+    const dragging = !!press.current?.drag;
+    if (dragging) {
+      // The pointer moves it (onPointerMove).
+    } else if (st.settling) {
+      if (st.still) {
+        st.angle = st.target;
+        st.vel = 0;
+      } else {
+        const force = 120 * (st.target - st.angle) - 20 * st.vel;
+        st.vel += force * dt;
+        st.angle += st.vel * dt;
       }
-    };
-    tween.current = requestAnimationFrame(run);
+      if (Math.abs(st.target - st.angle) < 0.0005 && Math.abs(st.vel) < 0.01) {
+        st.angle = st.target;
+        st.vel = 0;
+        st.settling = false;
+        st.resumeAt = t + RESUME_MS;
+      }
+    } else if (!st.still && st.onScreen && t >= st.resumeAt) {
+      // Turning on its own.
+      st.angle += dt / CARD_SECONDS;
+      st.target = st.angle;
+    }
+    const moving = dragging || st.settling || (!st.still && st.onScreen);
+    draw();
+    st.raf = moving ? requestAnimationFrame(step) : 0;
+    if (!st.raf) st.last = 0;
+  }
+
+  const wake = () => {
+    const st = m.current;
+    if (!st.raf) st.raf = requestAnimationFrame(step);
   };
 
-  const onPointerDown = (e: React.PointerEvent) => {
-    const a = anim();
-    if (e.button !== 0 || !a) return;
-    cancelAnimationFrame(tween.current);
-    tween.current = 0;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    press.current = { x: e.clientX, at: e.timeStamp, time: Number(a.currentTime) || 0, drag: false, dx: 0 };
-    setHeld(true);
+  const turnTo = (target: number) => {
+    m.current.target = target;
+    m.current.settling = true;
+    wake();
+  };
+  const turnBy = (d: number) => turnTo(Math.round(m.current.target) + d);
+
+  // Bring a card to the front the short way round.
+  const bringUp = (slot: number) => {
+    const cur = Math.round(m.current.target);
+    let d = (((slot - cur) % slots) + slots) % slots;
+    if (d > slots / 2) d -= slots;
+    if (d) turnBy(d);
   };
 
-  // Dragging right carries the cards right. Moving the pointer sideways turns
-  // the cylinder by the same arc length, so the front card follows the pointer.
+  const cardWidth = () => (ring.current?.offsetWidth ?? 300) as number;
+
+  const startPress = (e: React.PointerEvent, perCard: number) => {
+    if (e.button !== 0) return;
+    const st = m.current;
+    press.current = {
+      x: e.clientX,
+      from: st.angle,
+      perCard,
+      drag: false,
+      id: e.pointerId,
+      el: e.currentTarget as HTMLElement,
+      samples: [{ x: e.clientX, t: e.timeStamp }],
+    };
+  };
+
   const onPointerMove = (e: React.PointerEvent) => {
     const p = press.current;
-    const a = anim();
-    const dur = duration();
-    if (!p || !a || !dur) return;
-    const dx = (p.dx = e.clientX - p.x);
-    if (!p.drag && Math.abs(dx) < DRAG) return;
+    if (!p || e.pointerId !== p.id) return;
+    const dx = e.clientX - p.x;
     if (!p.drag) {
+      if (Math.abs(dx) < DRAG) return;
+      // Only now capture the pointer, so a plain click still reaches the link.
       p.drag = true;
-      setDragging(true);
+      p.el.setPointerCapture(p.id);
+      p.el.classList.add("is-dragging");
+      m.current.vel = 0;
+      wake();
     }
-    const card = ring.current?.firstElementChild as HTMLElement | null;
-    const radius = ((card?.offsetWidth ?? 300) * 0.62) / Math.tan(Math.PI / Math.max(n, 4));
-    a.pause();
-    a.currentTime = wrap(p.time - (dx / radius / (2 * Math.PI)) * dur, dur);
+    const st = m.current;
+    const prev = st.angle;
+    st.angle = st.target = p.from - dx / p.perCard;
+    p.samples.push({ x: e.clientX, t: e.timeStamp });
+    if (p.samples.length > 5) p.samples.shift();
+    const a = p.samples[0];
+    const dtS = Math.max(0.008, (e.timeStamp - a.t) / 1000);
+    st.vel = -(e.clientX - a.x) / p.perCard / dtS;
+    if (prev === st.angle) st.vel = 0;
   };
 
   const onPointerUp = (e: React.PointerEvent) => {
     const p = press.current;
-    if (!p) return;
+    if (!p || e.pointerId !== p.id) return;
     press.current = null;
-    setHeld(false);
-    setDragging(false);
-    // Settle on the nearest card, but a real swipe never springs back to where
-    // it started: it brings in the next card on the side dragged from.
-    if (p.drag)
-      ease((from, slot, dur) => {
-        let to = Math.round(from / slot) * slot;
-        const back = Math.round(p.time / slot) * slot;
-        if (Math.abs(p.dx) > SWIPE && wrap(to - back, dur) === 0) {
-          const dir = p.dx > 0 ? -1 : 1;
-          to += dir * slot;
-          if (Math.abs(to - from) > dur / 2) to -= Math.sign(to - from) * dur;
-        }
-        return to;
-      });
-    else if (e.timeStamp - p.at < TAP) setPaused((v) => !v);
+    p.el.classList.remove("is-dragging");
+    const st = m.current;
+    if (p.drag) {
+      // Carry a flick on (up to two cards), then settle on a card. A real drag
+      // never springs back to where it began.
+      const throwTo = st.angle + Math.max(-2, Math.min(2, st.vel * 0.18));
+      let to = Math.round(throwTo);
+      if (to === Math.round(p.from) && Math.abs(e.clientX - p.x) > p.perCard * 0.12)
+        to += e.clientX < p.x ? 1 : -1;
+      turnTo(to);
+      return;
+    }
+    // A click: on a card at the side, bring it to the front.
+    const card = (e.target as HTMLElement).closest<HTMLElement>("[data-slot]");
+    if (card && !(e.target as HTMLElement).closest("a")) {
+      const slot = Number(card.dataset.slot);
+      if (slot !== m.current.shown) bringUp(slot);
+    }
   };
 
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowRight") turnBy(1);
+    else if (e.key === "ArrowLeft") turnBy(-1);
+    else return;
+    e.preventDefault();
+  };
+
+  // Sideways trackpad swipes turn it a card at a time; up-and-down scrolling is
+  // left to the page.
+  useEffect(() => {
+    const el = ring.current?.parentElement;
+    if (!el) return;
+    let acc = 0;
+    let quietUntil = 0;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      if (e.timeStamp < quietUntil) return;
+      acc += e.deltaX;
+      if (Math.abs(acc) > 60) {
+        turnBy(Math.sign(acc));
+        acc = 0;
+        quietUntil = e.timeStamp + 380;
+      }
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+    // turnBy only reads refs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const slotItems = Array.from({ length: slots }, (_, i) => items[i % n]);
+  const current = items[front % n];
+
   return (
-    <div>
-      <div className="cyl" role="region" aria-roledescription="carousel" aria-label="Project previews">
-        <div
-          className={`cyl-view ${dragging ? "is-dragging" : ""}`}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          onContextMenu={(e) => e.preventDefault()}
-        >
-          <div
-            ref={ring}
-            className="cyl-ring"
-            style={{ "--n": n, "--slots": Math.max(n, 4) } as React.CSSProperties}
-          >
-            {items.map((it, i) => (
-              <div key={it.title} className="cyl-card" style={{ "--i": i } as React.CSSProperties}>
+    <div className="cyl" style={{ "--slots": slots } as React.CSSProperties}>
+      <div
+        className="cyl-view"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label={`Projects. ${current.title} is in front; use the left and right arrow keys to turn.`}
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+        onPointerDown={(e) => startPress(e, cardWidth() * 1.1)}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onContextMenu={(e) => press.current?.drag && e.preventDefault()}
+        onDragStart={(e) => e.preventDefault()}
+      >
+        <div ref={ring} className="cyl-ring">
+          {slotItems.map((it, i) => {
+            return (
+              <div key={i} data-slot={i} className="cyl-card" style={{ "--i": i } as React.CSSProperties}>
+                <div className="cyl-shadow" aria-hidden="true" />
                 <div className="cyl-face" aria-hidden="true">
-                  <Image src={it.image} alt="" fill sizes="(max-width: 800px) 56vw, 340px" draggable={false} />
+                  <Image src={it.image} alt="" fill sizes="(max-width: 800px) 60vw, 340px" draggable={false} />
                 </div>
-                <div className="cyl-back" aria-hidden="true" />
+                <div className="cyl-back" aria-hidden="true">
+                  <span className="cyl-back-frame">
+                    <Mark size={52} />
+                  </span>
+                </div>
               </div>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
 
+      {/* The dial: its ticks run past as the ring turns. Drag it, or tap either end. */}
+      <div
+        className="cyl-dial"
+        aria-hidden="true"
+        onPointerDown={(e) => startPress(e, 8 * TICKS_PER_CARD * 2)}
+        onPointerMove={onPointerMove}
+        onPointerUp={(e) => {
+          const p = press.current;
+          if (p && !p.drag) {
+            const r = e.currentTarget.getBoundingClientRect();
+            press.current = null;
+            turnBy(e.clientX < r.left + r.width / 2 ? -1 : 1);
+            return;
+          }
+          onPointerUp(e);
+        }}
+        onPointerCancel={onPointerUp}
+      >
+        <div ref={ticks} className="cyl-ticks">
+          {Array.from({ length: TICKS + 4 }, (_, i) => (
+            <span key={i} />
+          ))}
+        </div>
+        <span className="cyl-needle" />
+      </div>
+
       {/* Only the project at the front is shown. All sit in one grid cell, so
-          the space below the cylinder doesn't jump as they swap. */}
-      <div className={`proj-captions ${still ? "is-still" : ""}`}>
-        {items.map((it, i) => (
-          <div
-            key={it.title}
-            className="proj-caption"
-            aria-hidden={!still && i !== front}
-            inert={!still && i !== front}
-          >
-            <h3 className="t-company">{it.title}</h3>
-            {it.meta && <p className="mt-1 text-base font-medium">{it.meta}</p>}
-            <p className="mt-2 text-base text-muted">{it.description[0]}</p>
-            <ExternalLink
-              href={it.href}
-              aria-label={`${it.cta ?? "Visit site"}: ${it.title} (opens in a new tab)`}
-              className="mt-3 inline-flex items-center gap-1 text-base font-medium text-accent hover:underline hover:underline-offset-4"
-            >
-              {it.cta ?? "Visit site"}
-              <Arrow />
-            </ExternalLink>
-          </div>
-        ))}
+          the space below doesn't jump as they swap. */}
+      <div className="proj-captions">
+        {items.map((it, i) => {
+          const on = i === front % n;
+          return (
+            <div key={it.title} className="proj-caption" aria-hidden={!on} inert={!on}>
+              <h3 className="text-[21px] leading-tight font-bold">{it.title}</h3>
+              {it.meta && <p className="mt-1 text-sm font-medium">{it.meta}</p>}
+              <p className="mt-2 text-[15px] leading-relaxed text-muted">{it.description[0]}</p>
+              <ExternalLink
+                href={it.href}
+                aria-label={`${it.cta ?? "Visit site"}: ${it.title} (opens in a new tab)`}
+                className="mt-3 inline-flex items-center gap-1 text-[15px] font-medium text-accent hover:underline hover:underline-offset-4"
+              >
+                {it.cta ?? "Visit site"}
+                <Arrow />
+              </ExternalLink>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
-}
-
-function wrap(t: number, dur: number) {
-  return ((t % dur) + dur) % dur;
-}
-
-const MOTION = "(prefers-reduced-motion: reduce)";
-function prefersStill() {
-  return window.matchMedia(MOTION).matches;
-}
-function onMotionChange(cb: () => void) {
-  const mq = window.matchMedia(MOTION);
-  mq.addEventListener("change", cb);
-  return () => mq.removeEventListener("change", cb);
 }

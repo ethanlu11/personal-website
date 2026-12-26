@@ -12,7 +12,7 @@ export type Logo = { src?: string; bg?: string; cover?: boolean; initials?: stri
 
 const logos = {
   ey: { src: "/logos/ey-parthenon-square.png", bg: "#2e2e38", cover: true },
-  nysw: { src: "/logos/nysw.png", bg: "#000000" },
+  nysw: { src: "/logos/nysw-mark.png", bg: "#000000", cover: true },
   be1space: { src: "/logos/be1space.png", bg: "#000000" },
   jollibee: { src: "/logos/jollibee.png", bg: "#ffffff", cover: true },
   nyuHsrn: { src: "/logos/nyu-hsrn.png", bg: "#ffffff", cover: true },

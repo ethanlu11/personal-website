@@ -106,11 +106,6 @@ html[data-theme-pref="gray"] [data-theme-option="gray"] {
   font-size: 26px;
   line-height: 1.2;
 }
-.t-company {
-  font-weight: 700;
-  font-size: 22px;
-  line-height: 1.2;
-}
 
 /* Glossy buttons, after the Connect button on newa.sh: a radial gradient that
    darkens toward the bottom middle, a lighter edge, a thin highlight along the
@@ -446,47 +441,22 @@ html[data-theme-pref="gray"] .foot [data-theme-option="gray"] {
   transform: scale(1.08);
 }
 
-/* Projects: the turning cylinder in the middle, and below it the project at
-   the front: its title, description and link, centered. The others wait in the
-   same grid cell, faded out. */
-.proj-captions {
-  display: grid;
-  max-width: 600px;
-  margin: 4px auto 0;
-  text-align: center;
-}
-.proj-caption {
-  grid-area: 1 / 1;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.35s ease, visibility 0.35s;
-}
-.proj-caption[aria-hidden="false"] {
-  opacity: 1;
-  visibility: visible;
-}
-.proj-captions.is-still {
-  gap: 28px;
-}
-.proj-captions.is-still .proj-caption {
-  grid-area: auto;
-}
-
-/* Hero cards standing on a cylinder that turns at a constant speed (after
-   newa.sh). Each project appears once; the far card shows its white back. The
-   radius is sized for at least 4 cards (--slots), so two cards still sit on a
-   real circle. --loop is the time for one full turn; change it here. Drag it
-   sideways to turn it by hand. */
+/* Projects: a ring of project pictures stood in a circle (after hfyj-art.com).
+   The far ones show their dark backs with the EL mark. Below: the front
+   project's name, line and link. components/ProjectCylinder.tsx turns it
+   (slowly on its own, or by hand). Hovering a card pops it out, like the Currently covers. */
 .cyl {
-  --loop: 16s;
-  --w: clamp(220px, 26vw, 340px);
-  --corner: 16px;
+  --w: clamp(230px, 25vw, 340px);
   --h: calc(var(--w) * 0.625);
+  --r: calc(var(--w) * 1.35); /* ring radius */
+  --corner: 16px;
 }
 .cyl-view {
-  height: calc(var(--h) * 1.3);
+  position: relative;
+  height: calc(var(--h) * 1.5);
   overflow-x: clip;
-  perspective: 1200px;
+  perspective: calc(var(--w) * 2.6);
+  perspective-origin: 50% 45%;
   display: grid;
   place-items: center;
   cursor: grab;
@@ -494,24 +464,24 @@ html[data-theme-pref="gray"] .foot [data-theme-option="gray"] {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  /* Runs the full width of the window, so the side cards aren't cut at the column. */
+  margin-inline: calc(50% - 50vw);
+}
+.cyl-view:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+.cyl-view.is-dragging {
+  cursor: grabbing;
 }
 .cyl-ring {
-  --step: calc(360deg / var(--n));
-  /* Spaced a little wider than the cards, as on newa.sh, so there are gaps. */
-  --r: calc(var(--w) * 0.62 / tan(180deg / var(--slots)));
+  --step: calc(360deg / var(--slots));
   position: relative;
   width: var(--w);
   height: var(--h);
   transform-style: preserve-3d;
-  animation: cyl-spin var(--loop) linear infinite;
-}
-@keyframes cyl-spin {
-  from {
-    transform: translateZ(calc(var(--r) * -1)) rotateY(0deg);
-  }
-  to {
-    transform: translateZ(calc(var(--r) * -1)) rotateY(-360deg);
-  }
+  transform: translateZ(calc(var(--r) * -1)); /* turned by the script */
+  will-change: transform;
 }
 .cyl-card {
   position: absolute;
@@ -526,68 +496,151 @@ html[data-theme-pref="gray"] .foot [data-theme-option="gray"] {
   overflow: hidden;
   border-radius: var(--corner);
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 .cyl-face {
-  background: #000;
-}
-.cyl-face img {
-  -webkit-user-drag: none;
-  pointer-events: none;
+  background: #0b1428;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.08),
+    0 2px 4px rgb(0 0 0 / 0.12),
+    0 22px 40px -14px rgb(0 0 0 / 0.5);
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .cyl-face img {
   object-fit: cover;
   object-position: top;
+  -webkit-user-drag: none;
+  pointer-events: none;
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+/* Pop out on hover, as the Currently covers do (not mid-drag, not on touch). */
+@media (hover: hover) {
+  .cyl-view:not(.is-dragging) .cyl-card:hover .cyl-face {
+    transform: translateY(-6px) scale(1.03);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.14),
+      0 6px 12px rgb(0 0 0 / 0.16),
+      0 36px 60px -18px rgb(0 0 0 / 0.6);
+  }
+  .cyl-view:not(.is-dragging) .cyl-card:hover .cyl-face img {
+    transform: scale(1.08);
+  }
+}
+/* The back: dark, with a dim EL mark inside a thin frame. */
 .cyl-back {
-  background: #fff;
   transform: rotateY(180deg);
+  display: grid;
+  place-items: center;
+  padding: calc(var(--w) * 0.045);
+  background: #111b33;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  color: rgb(255 255 255 / 0.35);
+  --mark-bar: rgb(76 183 130 / 0.45);
 }
-.dark .cyl-back {
-  background: var(--tray);
-  box-shadow: inset 0 0 0 1px var(--line);
+.cyl-back-frame {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: calc(var(--corner) - 6px);
 }
-.cyl-view.is-dragging {
-  cursor: grabbing;
+.proj-captions {
+  display: grid;
+  max-width: 560px;
+  margin: 18px auto 0;
+  text-align: center;
+}
+.proj-caption {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s;
+}
+.proj-caption[aria-hidden="false"] {
+  opacity: 1;
+  visibility: visible;
+}
+/* A soft shadow on the "floor" under each card. */
+.cyl-shadow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: calc(var(--h) * -0.1);
+  height: calc(var(--h) * 0.12);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.28), transparent);
+  filter: blur(6px);
+  transform: rotateX(80deg);
+  pointer-events: none;
+}
+.dark .cyl-shadow {
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+}
+/* The dial: a pill of tick marks that run past as the ring turns. */
+.cyl-dial {
+  position: relative;
+  width: 168px;
+  height: 50px;
+  margin: 6px auto 0;
+  overflow: hidden;
+  border-radius: 14px;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  background: rgb(255 255 255 / 0.7);
+  box-shadow:
+    inset 0 0 0 1px rgb(20 26 43 / 0.08),
+    0 8px 24px -10px rgb(0 0 0 / 0.3);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+}
+.dark .cyl-dial {
+  background: rgb(255 255 255 / 0.08);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    0 8px 24px -10px rgb(0 0 0 / 0.5);
+}
+.cyl-ticks {
+  position: absolute;
+  inset: 0 -16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+}
+.cyl-ticks span {
+  width: 1px;
+  height: 18px;
+  flex-shrink: 0;
+  background: currentColor;
+  opacity: 0.35;
+}
+.cyl-ticks span:nth-child(3n + 2) {
+  height: 26px;
+  opacity: 0.6;
+}
+.cyl-needle {
+  position: absolute;
+  left: calc(50% - 1px);
+  top: 11px;
+  width: 2px;
+  height: 28px;
+  border-radius: 1px;
+  background: var(--fg);
 }
 @media (max-width: 800px) {
   .cyl {
-    --w: 56vw;
+    --w: 62vw;
   }
 }
-/* Reduced motion: no turning. The cards lie flat in a row you scroll by hand,
-   each with its own caption. */
 @media (prefers-reduced-motion: reduce) {
-  .cyl-view {
-    height: auto;
-    perspective: none;
-    display: block;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-  }
-  .cyl-ring {
-    display: flex;
-    gap: 20px;
-    width: max-content;
-    height: auto;
-    transform: none;
-    animation: none;
-  }
-  .cyl-card {
-    position: static;
-    width: var(--w);
-    transform: none;
-    scroll-snap-align: start;
-  }
-  .cyl-face {
-    position: relative;
-    display: block;
-    aspect-ratio: 16 / 10;
-  }
-  .cyl-back {
-    display: none;
-  }
   .cover-pop,
   .cover-pop-art,
+  .cyl-face,
+  .cyl-face img,
   .nav {
     transition: none;
   }
