@@ -4,14 +4,17 @@ import {
   contact,
   currently,
   experience,
+  githubUser,
   night,
   portrait,
-  ringItems,
+  projects,
   site,
   type Role,
 } from "@/content";
 import Image from "next/image";
 import ExternalLink, { Arrow } from "@/components/ExternalLink";
+import GithubContributions from "@/components/GithubContributions";
+import KeySounds from "@/components/KeySounds";
 import OrgLogo from "@/components/OrgLogo";
 import SocialIcon from "@/components/SocialIcon";
 import SiteNav from "@/components/SiteNav";
@@ -106,12 +109,11 @@ function IconLink({
   return link.href.startsWith("mailto:") ? <a {...props}>{body}</a> : <ExternalLink {...props}>{body}</ExternalLink>;
 }
 
-// A glossy button (see .gloss in globals.css): dark green for the main action, navy
-// or pale gray otherwise. Email and on-page links open in place; the rest in a
-// new tab.
+// A glossy Connect button (see .gloss in globals.css): dark green for the main
+// action, navy or pale gray otherwise. Email opens in place; the rest in a new tab.
 function PhotoButton({ href, filled, children }: { href: string; filled?: boolean; children: React.ReactNode }) {
   const className = `gloss ${filled ? "gloss-accent" : "gloss-neutral"}`;
-  return href.startsWith("mailto:") || href.startsWith("#") ? (
+  return href.startsWith("mailto:") ? (
     <a href={href} className={className}>
       {children}
     </a>
@@ -144,6 +146,7 @@ export default function Home() {
     <>
       <Scene />
       <SiteNav sections={sections} resume={resumeHref} name={site.name} />
+      <KeySounds />
 
       <main id="top">
         {/* The mountain itself is the fixed scene behind the page (components/Scene.tsx). */}
@@ -201,7 +204,8 @@ export default function Home() {
         </Section>
 
         <Section id="projects" label="Projects" wide>
-          <ProjectCylinder items={ringItems} />
+          <ProjectCylinder items={projects} />
+          <GithubContributions user={githubUser} />
         </Section>
 
         <Section id="experience" label="Experience">

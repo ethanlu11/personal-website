@@ -110,8 +110,8 @@ html[data-theme-pref="gray"] [data-theme-option="gray"] {
 /* Glossy buttons, after the Connect button on newa.sh: a radial gradient that
    darkens toward the bottom middle, a lighter edge, a thin highlight along the
    top and a soft glow under it. On hover it lifts and grows like the Currently
-   covers; it tilts and shrinks a little when pressed. Used for every button on the page: the hero, the Experience
-   tabs, Show more and the Connect links.
+   covers; it tilts and shrinks a little when pressed. Used for every button on
+   the page: the Experience tabs, Show more and the Connect links.
    - .gloss-accent: dark green, for the main action.
    - .gloss-neutral: navy in dark, pale gray in light, for everything else. */
 .gloss {
@@ -282,7 +282,7 @@ html[data-theme-pref="gray"] [data-theme-option="gray"] {
   }
 }
 
-/* Hero: the name and intro over the top of the scene. Same in light and dark. */
+/* Hero: the name over the top of the scene. Same in light and dark. */
 .hero {
   position: relative;
   height: 88svh;
@@ -312,7 +312,6 @@ html[data-theme-pref="gray"] [data-theme-option="gray"] {
 @media (max-width: 700px) {
   .hero-name {
     right: 5%;
-    top: 22%;
   }
 }
 
@@ -446,7 +445,7 @@ html[data-theme-pref="gray"] .foot [data-theme-option="gray"] {
    project's name, line and link. components/ProjectCylinder.tsx turns it
    (slowly on its own, or by hand). Hovering a card pops it out, like the Currently covers. */
 .cyl {
-  --w: clamp(230px, 25vw, 340px);
+  --w: clamp(200px, 21vw, 290px);
   --h: calc(var(--w) * 0.625);
   --r: calc(var(--w) * 1.35); /* ring radius */
   --corner: 16px;
@@ -633,7 +632,7 @@ html[data-theme-pref="gray"] .foot [data-theme-option="gray"] {
 }
 @media (max-width: 800px) {
   .cyl {
-    --w: 62vw;
+    --w: 54vw;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -655,7 +654,7 @@ html[data-theme-pref="gray"] .foot [data-theme-option="gray"] {
   top: 20px;
   left: 50%;
   translate: -50% 0;
-  width: min(92% + 18px, 100% - 48px); /* lines up with the hero text */
+  width: min(92% + 18px, 100% - 48px); /* lines up with the hero name */
   height: 56px;
   padding: 0 20px;
   display: flex;
@@ -745,4 +744,123 @@ html[data-theme-pref="gray"] .foot [data-theme-option="gray"] {
 }
 @media (prefers-reduced-motion: reduce) {
   .cord-hint { transition: opacity 0.2s ease; translate: none; }
+}
+
+/* ---- GitHub contributions map, under Projects (components/ContributionGraph.tsx) ---- */
+.gh {
+  max-width: 460px;
+  margin: 44px auto 0;
+  /* Empty days: a clear navy-gray in light mode, so the grid shows over the photo. */
+  --gh-0: rgb(20 30 60 / 0.2);
+  /* Muted forest greens around the site's accent, light to deep, solid so even
+     a quiet day stands apart from the gray. */
+  --gh-1: #7faa8f;
+  --gh-2: #4f8a66;
+  --gh-3: #2d6f4b;
+  --gh-4: #17633f;
+}
+/* In dark mode the empty days are a clear soft white, so the grid reads at a glance. */
+.dark .gh {
+  --gh-0: rgb(255 255 255 / 0.22);
+  --gh-1: color-mix(in srgb, var(--accent) 60%, #0b1428);
+  --gh-2: color-mix(in srgb, var(--accent) 78%, #0b1428);
+  --gh-3: color-mix(in srgb, var(--accent) 90%, #0b1428);
+}
+.gh-head {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+.gh-scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 6px 4px;
+  margin: -6px -4px;
+}
+.gh-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  border-radius: 4px;
+}
+/* On phones the cells would get tiny, so the map keeps its size and scrolls instead. */
+@media (max-width: 600px) {
+  .gh-map {
+    min-width: 560px;
+  }
+}
+.gh-map:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+.gh-month {
+  font-size: 7px;
+  font-weight: 500;
+  fill: var(--muted);
+}
+/* The day under the pointer grows a little, quickly (as on newa.sh). */
+.gh-cell {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.gh-l0 { fill: var(--gh-0); }
+.gh-l1 { fill: var(--gh-1); }
+.gh-l2 { fill: var(--gh-2); }
+.gh-l3 { fill: var(--gh-3); }
+.gh-l4 { fill: var(--gh-4); }
+.gh-cell.is-picked {
+  transform: scale(1.25);
+}
+/* The pill that glides along under the pointer with the day's count. */
+.gh-tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--fg);
+  box-shadow:
+    inset 0 0 0 1px rgb(20 26 43 / 0.08),
+    0 10px 30px -10px rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.15s ease,
+    visibility 0.15s;
+  will-change: transform;
+}
+.dark .gh-tip {
+  background: rgb(17 27 51 / 0.9);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    0 10px 30px -10px rgb(0 0 0 / 0.6);
+}
+.gh-tip.is-on {
+  opacity: 1;
+  visibility: visible;
+}
+.gh-tip-count {
+  font-weight: 600;
+}
+.gh-tip-date {
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .gh-cell {
+    transition: none;
+  }
 }

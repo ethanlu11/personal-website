@@ -1,7 +1,7 @@
 import { THEMES, type ThemePref } from "@/lib/theme";
 
 // Shared by the footer switch and the "D" shortcut so they stay in sync.
-export const THEME_CHANGE_EVENT = "theme-change";
+const THEME_CHANGE_EVENT = "theme-change";
 
 // The current theme, read from <html data-theme-pref> (dark until switched).
 export function readPref(): ThemePref {

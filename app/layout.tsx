@@ -13,10 +13,10 @@ const archivo = Archivo({
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: site.title,
+  title: site.name,
   description: site.description,
   openGraph: {
-    title: site.title,
+    title: site.name,
     description: site.description,
     url: "/",
     siteName: site.name,
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: site.title,
+    title: site.name,
     description: site.description,
   },
 };

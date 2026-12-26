@@ -3,27 +3,26 @@
 
 import type { SocialIconName } from "@/components/SocialIcon";
 
-export type Link = { label: string; href: string };
+type Link = { label: string; href: string };
 
-// A square org logo, LinkedIn-style. Images live in /public/logos.
-// `bg` fills the tile behind the image; `cover` fills the tile edge to edge
-// (for square artwork). With no `src`, the tile shows `initials` instead.
-export type Logo = { src?: string; bg?: string; cover?: boolean; initials?: string };
+// A square org logo, LinkedIn-style, on a black tile. Images live in /public/logos.
+// `cover` fills the tile edge to edge (for square artwork); otherwise it gets a
+// little padding.
+export type Logo = { src: string; cover?: boolean };
 
 const logos = {
-  ey: { src: "/logos/ey-parthenon-square.png", bg: "#2e2e38", cover: true },
-  nysw: { src: "/logos/nysw-mark.png", bg: "#000000", cover: true },
-  be1space: { src: "/logos/be1space.png", bg: "#000000" },
-  jollibee: { src: "/logos/jollibee.png", bg: "#ffffff", cover: true },
-  nyuHsrn: { src: "/logos/nyu-hsrn.png", bg: "#ffffff", cover: true },
-  nyuPmc: { src: "/logos/nyu-pmc.jpg", bg: "#222222", cover: true },
-  techAtNyu: { src: "/logos/tech-at-nyu.jpg", bg: "#000000", cover: true },
-  eze: { src: "/logos/ezetracking.png", bg: "#f3f2ee", cover: true },
+  ey: { src: "/logos/ey-parthenon-square.png", cover: true },
+  nysw: { src: "/logos/nysw-mark.png", cover: true },
+  be1space: { src: "/logos/be1space.png" },
+  jollibee: { src: "/logos/jollibee.png", cover: true },
+  nyuHsrn: { src: "/logos/nyu-hsrn.png", cover: true },
+  nyuPmc: { src: "/logos/nyu-pmc.jpg", cover: true },
+  techAtNyu: { src: "/logos/tech-at-nyu.jpg", cover: true },
+  eze: { src: "/logos/ezetracking.png", cover: true },
 } satisfies Record<string, Logo>;
 
 export const site = {
   name: "Ethan Lu",
-  title: "Ethan Lu",
   description:
     "Junior at NYU studying Business Technology Management. Builder from Cebu, Philippines, based in New York.",
   // Used for absolute Open Graph URLs. Update once you have a custom domain.
@@ -58,7 +57,7 @@ export const about = [
 ];
 
 // Big cover panel above each Currently card: an image filling the panel.
-export type Cover = { src: string; bg: string };
+type Cover = { src: string; bg: string };
 
 export const currently: {
   role: string;
@@ -171,14 +170,15 @@ export const campusInvolvement: Role[] = [
   },
 ];
 
-// Projects: a hero image on the turning cylinder (`shot`, in /public/shots, 16:10,
-// 1600x1000), and a row in the list beside it with the first paragraph of the
-// description and a `cta` link. `role` and `year` are optional.
+// Projects, in order around the turning ring: a picture (`shot`, in /public/shots,
+// 16:10, 1600x1000), a line about it and a link (`cta` is its text). `role` and
+// `year` are optional. NY Startup Week and Grab a Slice have their own place in
+// Currently, so only projects go here.
 export type Project = {
   title: string;
   shot: string;
   cta: string;
-  description: string[];
+  description: string;
   href: string;
   role?: string;
   year?: string;
@@ -189,10 +189,8 @@ export const projects: Project[] = [
     title: "Be1Space",
     shot: "/shots/be1space-header.jpg",
     cta: "Visit site",
-    description: [
+    description:
       "Find your perfect space. A study space finder for students that surfaces cafes, libraries, coworking spots, and lounges near NYU.",
-      "Filter by WiFi, quiet, price, NYU discounts, and whether laptops are OK.",
-    ],
     href: "https://be1space.vercel.app/",
     role: "Product Manager",
     year: "2026",
@@ -201,38 +199,18 @@ export const projects: Project[] = [
     title: "LedgerLine",
     shot: "/shots/ledgerline-hero.jpg",
     cta: "View prototype",
-    description: [
+    description:
       "Company spend by team, by person, by subscription. Tracks spend per employee and flags departed employees who are still being billed, with what each one costs every month and the total wasted so far.",
-      "A review queue handles unassigned charges on shared cards, with a best guess at who owns each one.",
-    ],
     href: "https://ledgerline-spend.vercel.app/",
   },
 ];
 
-// Cards on the turning Projects cylinder, in order. NY Startup Week and Grab a
-// Slice have their own place in Currently, so only projects go here.
-export type RingItem = {
-  title: string;
-  image: string; // 16:10
-  href: string;
-  description: string[];
-  meta?: string; // role and year
-  cta?: string; // link text, "Visit site" by default
-};
+// Your GitHub username: the GitHub link below and the contributions map under
+// Projects both use it.
+export const githubUser = "ethanlu11";
 
-const fromProject = (p: Project): RingItem => ({
-  title: p.title,
-  image: p.shot,
-  href: p.href,
-  description: p.description,
-  meta: [p.role, p.year].filter(Boolean).join(", ") || undefined,
-  cta: p.cta,
-});
-
-export const ringItems: RingItem[] = projects.map(fromProject);
-
-// The Connect buttons (Email first) and the About links. Icons available: x, github,
-// linkedin, medium, substack, resume, email (see components/SocialIcon.tsx).
+// The Connect buttons and the About links. Icons available: github, linkedin,
+// resume, email (see components/SocialIcon.tsx).
 // Email links open in place; everything else opens in a new tab.
 export const contact: {
   heading: string;
@@ -243,7 +221,7 @@ export const contact: {
   body: "Feel free to reach out by email or LinkedIn, or grab my resume.",
   links: [
     { label: "LinkedIn", href: "https://www.linkedin.com/in/robertethanlu/", icon: "linkedin" },
-    { label: "GitHub", href: "https://github.com/ethanlu11", icon: "github" },
+    { label: "GitHub", href: `https://github.com/${githubUser}`, icon: "github" },
     { label: "Resume", href: "/resume.pdf", icon: "resume" },
     { label: "Email", href: "mailto:ethan.lu@nyu.edu", icon: "email" },
   ],

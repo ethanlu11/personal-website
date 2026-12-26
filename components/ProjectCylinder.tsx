@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import ExternalLink, { Arrow } from "@/components/ExternalLink";
 import Mark from "@/components/Mark";
-import type { RingItem } from "@/content";
+import type { Project } from "@/content";
 
 const DRAG = 6; // px: moving further than this turns a press into a drag
 const SLOTS_MIN = 6; // the ring always holds at least this many cards
@@ -25,7 +25,7 @@ const RESUME_MS = 1500; // after you turn it, it waits this long before turning 
 // card makes it pop out, as in Currently. With reduced motion it only turns
 // when you turn it.
 // With few projects, they repeat around the ring so it never looks bare.
-export default function ProjectCylinder({ items }: { items: RingItem[] }) {
+export default function ProjectCylinder({ items }: { items: Project[] }) {
   const n = items.length;
   const slots = n >= SLOTS_MIN ? n : Math.ceil(SLOTS_MIN / n) * n;
   const ring = useRef<HTMLDivElement>(null);
@@ -270,7 +270,7 @@ export default function ProjectCylinder({ items }: { items: RingItem[] }) {
               <div key={i} data-slot={i} className="cyl-card" style={{ "--i": i } as React.CSSProperties}>
                 <div className="cyl-shadow" aria-hidden="true" />
                 <div className="cyl-face" aria-hidden="true">
-                  <Image src={it.image} alt="" fill sizes="(max-width: 800px) 60vw, 340px" draggable={false} />
+                  <Image src={it.shot} alt="" fill sizes="(max-width: 800px) 54vw, 290px" draggable={false} />
                 </div>
                 <div className="cyl-back" aria-hidden="true">
                   <span className="cyl-back-frame">
@@ -317,14 +317,16 @@ export default function ProjectCylinder({ items }: { items: RingItem[] }) {
           return (
             <div key={it.title} className="proj-caption" aria-hidden={!on} inert={!on}>
               <h3 className="text-[21px] leading-tight font-bold">{it.title}</h3>
-              {it.meta && <p className="mt-1 text-sm font-medium">{it.meta}</p>}
-              <p className="mt-2 text-[15px] leading-relaxed text-muted">{it.description[0]}</p>
+              {(it.role || it.year) && (
+                <p className="mt-1 text-sm font-medium">{[it.role, it.year].filter(Boolean).join(", ")}</p>
+              )}
+              <p className="mt-2 text-[15px] leading-relaxed text-muted">{it.description}</p>
               <ExternalLink
                 href={it.href}
-                aria-label={`${it.cta ?? "Visit site"}: ${it.title} (opens in a new tab)`}
+                aria-label={`${it.cta}: ${it.title} (opens in a new tab)`}
                 className="mt-3 inline-flex items-center gap-1 text-[15px] font-medium text-accent hover:underline hover:underline-offset-4"
               >
-                {it.cta ?? "Visit site"}
+                {it.cta}
                 <Arrow />
               </ExternalLink>
             </div>

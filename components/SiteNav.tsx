@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Mark from "@/components/Mark";
 import ThemeCord from "@/components/ThemeCord";
 
-export type NavSection = { id: string; label: string };
+type NavSection = { id: string; label: string };
 
 // The fixed top nav: logo on the left, every section on the right, ending in a
 // straight-to-PDF resume link. Plain text throughout, with no bar: white over the
